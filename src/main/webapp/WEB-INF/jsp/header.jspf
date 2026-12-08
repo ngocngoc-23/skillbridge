@@ -27,26 +27,44 @@
         <text x="415" y="110" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="78" fill="#0B2545" letter-spacing="-1">Bridge</text>
       </svg>
     </a>
-    <nav class="nav">
-      <a href="${ctx}/home" class="${nav=='home'?'active':''}">Trang chủ</a>
-      <a href="${ctx}/profile" class="${nav=='profile'?'active':''}">Hồ sơ &amp; CV</a>
-      <a href="#" title="Ngoài phạm vi module này">Tuyển dụng</a>
-      <a href="#" title="Ngoài phạm vi module này">Báo cáo &amp; Thống kê</a>
-      <a href="#" title="Ngoài phạm vi module này">Công cụ AI</a>
+
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="${ctx}/home" class="${nav == 'home' ? 'active' : ''}">Trang chủ</a>
+      <a href="${ctx}/home#jobs" class="${nav == 'jobs' ? 'active' : ''}">Việc làm &amp; Thực tập</a>
+      <a href="${ctx}/home#companies" class="${nav == 'companies' ? 'active' : ''}">Doanh nghiệp</a>
+      <a href="${ctx}/profile" class="${nav == 'profile' ? 'active' : ''}">Hồ sơ &amp; CV</a>
     </nav>
+
     <div class="tools">
-      <a class="icon-btn" href="${ctx}/home#search" title="Tìm kiếm"><svg class="ic"><use href="#i-search"/></svg></a>
-      <span class="icon-btn bell" title="Thông báo (ngoài phạm vi)"><svg class="ic"><use href="#i-bell"/></svg><i class="dot">1</i></span>
+      <a class="icon-btn" href="${ctx}/home#search" title="Tìm kiếm việc làm và năng lực">
+        <svg class="ic"><use href="#i-search"/></svg>
+      </a>
+
+      <span class="icon-btn bell" title="Thông báo (đang phát triển)">
+        <svg class="ic"><use href="#i-bell"/></svg>
+        <i class="dot">1</i>
+      </span>
+
       <details class="user">
-        <summary><span class="avatar"><c:out value="${fn:substring(candidate.fullName,0,1)}"/></span><svg class="ic sm"><use href="#i-down"/></svg></summary>
+        <summary>
+          <span class="avatar"><c:out value="${fn:substring(candidate.fullName, 0, 1)}"/></span>
+          <svg class="ic sm"><use href="#i-down"/></svg>
+        </summary>
         <div class="menu">
-          <div class="menu-name"><c:out value="${candidate.fullName}"/><small><c:out value="${candidate.email}"/></small></div>
+          <div class="menu-name">
+            <c:out value="${candidate.fullName}"/>
+            <small><c:out value="${candidate.email}"/></small>
+          </div>
           <a href="${ctx}/profile">Hồ sơ của tôi</a>
-          <a href="${ctx}/profile?tab=skills">Kỹ năng</a>
-          <form method="post" action="${ctx}/logout"><input type="hidden" name="_csrf" value="${csrf}"><button type="submit">Đăng xuất</button></form>
+          <a href="${ctx}/profile?tab=skills">Năng lực &amp; Kỹ năng</a>
+          <form method="post" action="${ctx}/logout">
+            <input type="hidden" name="_csrf" value="${csrf}">
+            <button type="submit">Đăng xuất</button>
+          </form>
         </div>
       </details>
-      <span class="toggle" title="Chế độ sáng/tối (chưa hỗ trợ)"><i></i></span>
+
+      <span class="toggle" title="Chế độ sáng/tối (đang phát triển)"><i></i></span>
     </div>
   </div>
 </header>

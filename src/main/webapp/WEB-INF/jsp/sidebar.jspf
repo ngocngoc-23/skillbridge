@@ -1,0 +1,25 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<aside class="side" aria-label="Điều hướng ứng viên">
+  <a class="${nav == 'profile' && tab != 'skills' ? 'on' : ''}" href="${ctx}/profile">
+    <svg class="ic"><use href="#i-user"/></svg>Hồ sơ của tôi
+  </a>
+  <a class="${nav == 'profile' && tab == 'skills' ? 'on' : ''}" href="${ctx}/profile?tab=skills">
+    <svg class="ic"><use href="#i-grid"/></svg>Kỹ năng &amp; Năng lực
+  </a>
+  <a class="${nav == 'suggest' ? 'on' : ''}" href="${ctx}/suggest">
+    <svg class="ic"><use href="#i-brief"/></svg>Việc làm phù hợp
+  </a>
+  <a href="${ctx}/home">
+    <svg class="ic"><use href="#i-home"/></svg>Trang chủ
+  </a>
+  <a class="dis" href="#" title="Ngoài phạm vi module hiện tại">
+    <svg class="ic"><use href="#i-file"/></svg>Đơn ứng tuyển
+  </a>
+  <a class="dis" href="#" title="Ngoài phạm vi module hiện tại">
+    <svg class="ic"><use href="#i-bell"/></svg>Thông báo
+  </a>
+  <a class="dis" href="#" title="Ngoài phạm vi module hiện tại">
+    <svg class="ic"><use href="#i-sliders"/></svg>Cài đặt
+  </a>
+</aside>
