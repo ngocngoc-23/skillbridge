@@ -1,0 +1,21 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%-- Dong tin kieu M04 (goi y viec lam), co % phu hop nho --%>
+<div class="row-job tall">
+  <a class="tile soft" href="${ctx}/job?id=${j.id}">${j.initials}</a>
+  <div class="rj-main">
+    <a class="rj-title" href="${ctx}/job?id=${j.id}"><c:out value="${j.title}"/></a>
+    <div class="rj-sub">
+      <span class="chip blue"><svg class="ic xs"><use href="#i-brief"/></svg><c:out value="${j.workType}"/></span>
+      <span><svg class="ic xs"><use href="#i-pin"/></svg><c:out value="${j.locationName}"/></span>
+      <span><svg class="ic xs"><use href="#i-dollar"/></svg><c:out value="${j.salaryText}"/></span>
+    </div>
+  </div>
+  <span class="pct ${j.match.computed ? '' : 'na'}">
+    <c:choose>
+      <c:when test="${j.match.computed}">${j.match.percent}%</c:when>
+      <c:otherwise>--</c:otherwise>
+    </c:choose>
+  </span>
+  <span class="pill green"><svg class="ic xs"><use href="#i-clock"/></svg> Còn ${j.daysLeft} ngày</span>
+  <a class="btn btn-orange" href="${ctx}/job?id=${j.id}">Ứng tuyển ngay <svg class="ic sm"><use href="#i-arrow"/></svg></a>
+</div>
