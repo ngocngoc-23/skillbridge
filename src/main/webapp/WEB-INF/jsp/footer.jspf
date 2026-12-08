@@ -1,0 +1,41 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<footer class="footer">
+  <div class="footer-in">
+    <div class="f-brand">
+      <svg viewBox="0 0 680 150" style="height: 44px; width: auto; display: block; margin-bottom: 12px;">
+        <path d="M180 12 Q183 34 203 37 Q183 40 180 62 Q177 40 157 37 Q177 34 180 12 Z" fill="#F97316"/>
+        <path d="M22 115 C68 55, 148 42, 205 72 C152 54, 82 68, 42 115 Z" fill="#FFFFFF"/>
+        <path d="M62 115 C100 68, 165 62, 222 86 C172 74, 118 82, 88 115 Z" fill="#60A5FA"/>
+        <path d="M132 103 C165 86, 208 88, 240 105 C208 96, 172 96, 146 107 Z" fill="#93C5FD"/>
+        <text x="255" y="110" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="78" fill="#FFFFFF" letter-spacing="-1">Skill</text>
+        <text x="415" y="110" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="78" fill="#FFFFFF" letter-spacing="-1">Bridge</text>
+      </svg>
+      <p class="quote">&ldquo;Bridge Your Skills. Brighten Your Future&rdquo;</p>
+      <p>Nâng tầm kỹ năng, Bừng sáng tương lai</p>
+      <div class="social"><span>f</span><span>&#9678;</span><span>in</span><span>&#9654;</span></div>
+    </div>
+    <div>
+      <h4>Về chúng tôi</h4>
+      <a href="#">Giới thiệu</a>
+      <a href="#">Tin tức</a>
+      <a href="#">Tuyển dụng</a>
+      <a href="#">Chính sách bảo mật</a>
+    </div>
+    <div>
+      <h4>Hỗ trợ</h4>
+      <a href="#">Trung tâm hỗ trợ</a>
+      <a href="#">Hướng dẫn sử dụng</a>
+      <a href="#">Câu hỏi thường gặp</a>
+      <a href="#">Liên hệ hỗ trợ</a>
+    </div>
+    <div>
+      <h4>Liên hệ</h4>
+      <p class="ct"><svg class="ic"><use href="#i-phone"/></svg>1900 1234</p>
+      <p class="ct"><svg class="ic"><use href="#i-mail"/></svg><u>support@skillbridge.vn</u></p>
+      <p class="ct"><svg class="ic"><use href="#i-pin"/></svg>Cobi Tower 1, 69 Hoàng Văn Thái, Phường Tân Mỹ, Quận 7, TP.HCM</p>
+    </div>
+  </div>
+  <div class="copy">&copy; 2026 SkillBridge. Tất cả quyền được bảo lưu.</div>
+</footer>
+</body>
+</html>
