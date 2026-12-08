@@ -13,14 +13,18 @@ import vn.skillbridge.service.JobSearchService;
 public class HomeServlet extends HttpServlet {
     private final JobSearchService svc = new JobSearchService();
 
-    @Override protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         try {
             List<Job> all = svc.dao().search(null, null, null, null, null);
-            req.setAttribute("jobs", all.size() > 6 ? all.subList(0, 6) : all);
+            int limit = Math.min(all.size(), 10);
+            req.setAttribute("jobs", all.subList(0, limit));
             req.setAttribute("industries", svc.dao().industries());
             req.setAttribute("locations", svc.dao().locations());
             req.setAttribute("nav", "home");
             req.getRequestDispatcher("/WEB-INF/jsp/home.jsp").forward(req, res);
-        } catch (Exception e) { throw new ServletException(e); }
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
     }
 }

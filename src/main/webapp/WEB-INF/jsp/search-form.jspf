@@ -1,37 +1,146 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<form class="searchbar" id="search" method="get" action="${ctx}/search">
+<form class="searchbar sb-search-bar" id="search" method="get" action="${ctx}/search">
   <label class="field">
     <svg class="ic"><use href="#i-search"/></svg>
     <input type="text" name="q" value="<c:out value='${q}'/>" placeholder="Tìm công việc, vị trí, công ty" maxlength="100">
   </label>
-  <label class="field">
+
+  <%-- Ngành nghề: cho phép nhập lọc + xổ thẳng đúng bề rộng ô --%>
+  <div class="field sb-combo" data-combo="industry">
     <svg class="ic"><use href="#i-grid"/></svg>
-    <select name="industry">
-      <option value="">Chọn ngành nghề</option>
+    <input type="hidden" name="industry" value="<c:out value='${industry}'/>">
+    <c:set var="industryLabel" value=""/>
+    <c:forEach items="${industries}" var="e">
+      <c:if test="${industry == e.key}"><c:set var="industryLabel" value="${e.value}"/></c:if>
+    </c:forEach>
+    <input type="text" class="sb-combo-input" value="<c:out value='${industryLabel}'/>" placeholder="Chọn ngành nghề" autocomplete="off">
+    <span class="sb-combo-arrow">⌄</span>
+    <div class="sb-combo-menu">
+      <div class="sb-combo-opt" data-value="" data-label="">Chọn ngành nghề</div>
       <c:forEach items="${industries}" var="e">
-        <option value="${e.key}" ${industry==e.key?'selected':''}><c:out value="${e.value}"/></option>
+        <div class="sb-combo-opt ${industry == e.key ? 'active' : ''}" data-value="<c:out value='${e.key}'/>" data-label="<c:out value='${e.value}'/>">
+          <c:out value="${e.value}"/>
+        </div>
       </c:forEach>
-    </select>
-  </label>
-  <label class="field">
+    </div>
+  </div>
+
+  <%-- Địa điểm: cho phép nhập lọc + xổ thẳng đúng bề rộng ô --%>
+  <div class="field sb-combo" data-combo="location">
     <svg class="ic"><use href="#i-pin"/></svg>
-    <select name="location">
-      <option value="">Chọn địa điểm</option>
+    <input type="hidden" name="location" value="<c:out value='${location}'/>">
+    <c:set var="locationLabel" value=""/>
+    <c:forEach items="${locations}" var="e">
+      <c:if test="${location == e.key}"><c:set var="locationLabel" value="${e.value}"/></c:if>
+    </c:forEach>
+    <input type="text" class="sb-combo-input" value="<c:out value='${locationLabel}'/>" placeholder="Chọn địa điểm" autocomplete="off">
+    <span class="sb-combo-arrow">⌄</span>
+    <div class="sb-combo-menu">
+      <div class="sb-combo-opt" data-value="" data-label="">Chọn địa điểm</div>
       <c:forEach items="${locations}" var="e">
-        <option value="${e.key}" ${location==e.key?'selected':''}><c:out value="${e.value}"/></option>
+        <div class="sb-combo-opt ${location == e.key ? 'active' : ''}" data-value="<c:out value='${e.key}'/>" data-label="<c:out value='${e.value}'/>">
+          <c:out value="${e.value}"/>
+        </div>
       </c:forEach>
-    </select>
-  </label>
-  <label class="field">
+    </div>
+  </div>
+
+  <%-- Mức lương: cho phép nhập lọc + xổ thẳng đúng bề rộng ô --%>
+  <div class="field sb-combo" data-combo="salary">
     <svg class="ic"><use href="#i-dollar"/></svg>
-    <select name="salary">
-      <option value="">Mức lương</option>
+    <input type="hidden" name="salary" value="<c:out value='${salary}'/>">
+    <c:set var="salaryLabel" value=""/>
+    <c:forTokens items="5,10,15,20,30" delims="," var="m">
+      <c:if test="${salary == m}"><c:set var="salaryLabel" value="Từ ${m} triệu"/></c:if>
+    </c:forTokens>
+    <input type="text" class="sb-combo-input" value="<c:out value='${salaryLabel}'/>" placeholder="Mức lương" autocomplete="off">
+    <span class="sb-combo-arrow">⌄</span>
+    <div class="sb-combo-menu">
+      <div class="sb-combo-opt" data-value="" data-label="">Mức lương</div>
       <c:forTokens items="5,10,15,20,30" delims="," var="m">
-        <option value="${m}" ${salary==m?'selected':''}>Từ ${m} triệu</option>
+        <div class="sb-combo-opt ${salary == m ? 'active' : ''}" data-value="${m}" data-label="Từ ${m} triệu">
+          Từ ${m} triệu
+        </div>
       </c:forTokens>
-    </select>
-  </label>
+    </div>
+  </div>
+
   <button class="btn btn-orange" type="submit">
     <svg class="ic sm"><use href="#i-search"/></svg> Tìm việc ngay
   </button>
 </form>
+
+<script>
+(function () {
+  var form = document.getElementById('search');
+  if (!form) return;
+
+  form.querySelectorAll('.sb-combo').forEach(function (combo) {
+    var hiddenInput = combo.querySelector('input[type="hidden"]');
+    var textInput = combo.querySelector('.sb-combo-input');
+    var menu = combo.querySelector('.sb-combo-menu');
+    var opts = Array.from(menu.querySelectorAll('.sb-combo-opt'));
+
+    function filterOptions() {
+      var kw = textInput.value.trim().toLowerCase();
+      var visibleCount = 0;
+      opts.forEach(function (opt) {
+        var txt = (opt.dataset.label || opt.textContent).trim().toLowerCase();
+        var match = kw === '' || txt.indexOf(kw) !== -1;
+        opt.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
+      });
+      return visibleCount;
+    }
+
+    function openMenu() {
+      form.querySelectorAll('.sb-combo.open').forEach(function (other) {
+        if (other !== combo) other.classList.remove('open');
+      });
+      filterOptions();
+      combo.classList.add('open');
+    }
+
+    textInput.addEventListener('focus', openMenu);
+    textInput.addEventListener('click', openMenu);
+
+    textInput.addEventListener('input', function () {
+      hiddenInput.value = '';
+      filterOptions();
+      combo.classList.add('open');
+    });
+
+    opts.forEach(function (opt) {
+      opt.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        var val = opt.dataset.value || '';
+        var lbl = opt.dataset.label || '';
+        hiddenInput.value = val;
+        textInput.value = lbl;
+        opts.forEach(function (o) { o.classList.remove('active'); });
+        if (val !== '') opt.classList.add('active');
+        combo.classList.remove('open');
+      });
+    });
+
+    textInput.addEventListener('blur', function () {
+      setTimeout(function () {
+        if (!combo.contains(document.activeElement)) {
+          combo.classList.remove('open');
+          if (!hiddenInput.value) {
+            textInput.value = '';
+          }
+        }
+      }, 120);
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.sb-combo')) {
+      form.querySelectorAll('.sb-combo.open').forEach(function (combo) {
+        combo.classList.remove('open');
+      });
+    }
+  });
+})();
+</script>

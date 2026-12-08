@@ -14,13 +14,112 @@
   <%@ include file="search-form.jspf" %>
   <div class="two-col">
     <section>
-      <div class="sec-head"><h2>Việc làm nổi bật</h2><a href="${ctx}/suggest">Xem tất cả <svg class="ic xs"><use href="#i-arrow"/></svg></a></div>
-      <div class="list"><c:forEach items="${jobs}" var="j"><%@ include file="job-row.jspf" %></c:forEach>
-      <c:if test="${empty jobs}"><p class="empty">Hiện chưa có tin tuyển dụng.</p></c:if></div>
+      <div class="sec-head">
+        <h2>Việc làm nổi bật</h2>
+        <a href="${ctx}/suggest">Xem tất cả <svg class="ic xs"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="list">
+        <c:forEach items="${jobs}" var="j"><%@ include file="job-row.jspf" %></c:forEach>
+        <c:if test="${empty jobs}"><p class="empty">Hiện chưa có tin tuyển dụng.</p></c:if>
+      </div>
+
+      <div class="sb-pagination" id="jobPagination" aria-label="Phân trang việc làm">
+        <button type="button" class="sb-page-btn" id="btnPrevPage" aria-label="Trang trước" title="Trang trước">
+          <span>‹</span>
+        </button>
+        <div class="sb-page-status">
+          <strong id="currentPageNum"><c:out value="${not empty currentPage ? currentPage : 1}"/></strong>
+          <span class="sb-page-sep">/</span>
+          <span id="totalPageNum"><c:out value="${not empty totalPages ? totalPages : 1}"/></span>
+        </div>
+        <button type="button" class="sb-page-btn" id="btnNextPage" aria-label="Trang sau" title="Trang sau">
+          <span>›</span>
+        </button>
+      </div>
     </section>
-    <aside class="join"><h3>Tham gia cộng đồng</h3><p>Kết nối với hàng ngàn ứng viên và doanh nghiệp trên SkillBridge</p>
+    <aside class="join">
+      <h3>Tham gia cộng đồng</h3>
+      <p>Kết nối với hàng ngàn ứng viên và doanh nghiệp trên SkillBridge</p>
       <div class="avs"><b>A</b><b>M</b><b>K</b><b>H</b><i>+10k</i></div>
-      <a class="btn btn-navy" href="${ctx}/profile?tab=skills">Cập nhật kỹ năng <svg class="ic sm"><use href="#i-arrow"/></svg></a></aside>
+      <a class="btn btn-navy" href="${ctx}/profile?tab=skills">Cập nhật kỹ năng <svg class="ic sm"><use href="#i-arrow"/></svg></a>
+    </aside>
   </div>
 </div>
+
+<script>
+(function () {
+  var prevBtn = document.getElementById('btnPrevPage');
+  var nextBtn = document.getElementById('btnNextPage');
+  var curEl = document.getElementById('currentPageNum');
+  var totEl = document.getElementById('totalPageNum');
+  var listEl = document.querySelector('.two-col .list');
+  if (!prevBtn || !nextBtn || !curEl || !totEl) return;
+
+  var params = new URLSearchParams(window.location.search);
+  var urlPage = parseInt(params.get('page') || '1', 10);
+  if (isNaN(urlPage) || urlPage < 1) urlPage = 1;
+
+  var serverTotal = parseInt(totEl.textContent.trim() || '1', 10);
+  if (isNaN(serverTotal) || serverTotal < 1) serverTotal = 1;
+
+  // Chế độ 1: Backend đã truyền totalPages > 1 hoặc URL đang có tham số ?page=
+  if (serverTotal > 1 || params.has('page')) {
+    var current = Math.min(urlPage, serverTotal);
+    curEl.textContent = current;
+    totEl.textContent = serverTotal;
+    prevBtn.disabled = current <= 1;
+    nextBtn.disabled = current >= serverTotal;
+
+    function goToPage(targetPage) {
+      if (targetPage < 1 || targetPage > serverTotal) return;
+      params.set('page', String(targetPage));
+      window.location.search = params.toString();
+    }
+
+    prevBtn.addEventListener('click', function () { goToPage(current - 1); });
+    nextBtn.addEventListener('click', function () { goToPage(current + 1); });
+    return;
+  }
+
+  // Chế độ 2: Phân trang trực tiếp trên danh sách đang render nếu server chưa chia trang
+  if (!listEl) return;
+  var items = Array.from(listEl.children).filter(function (el) {
+    return !el.classList.contains('empty');
+  });
+  var perPage = 5;
+  var totalPages = Math.max(1, Math.ceil(items.length / perPage));
+  var page = 1;
+
+  function renderClientPage() {
+    var start = (page - 1) * perPage;
+    var end = start + perPage;
+    items.forEach(function (item, idx) {
+      item.style.display = (idx >= start && idx < end) ? '' : 'none';
+    });
+    curEl.textContent = page;
+    totEl.textContent = totalPages;
+    prevBtn.disabled = page <= 1;
+    nextBtn.disabled = page >= totalPages;
+  }
+
+  prevBtn.addEventListener('click', function () {
+    if (page > 1) {
+      page--;
+      renderClientPage();
+      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  nextBtn.addEventListener('click', function () {
+    if (page < totalPages) {
+      page++;
+      renderClientPage();
+      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  renderClientPage();
+})();
+</script>
+
 <%@ include file="footer.jspf" %>
