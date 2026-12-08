@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%-- Dong tin kieu M01 (trang chu / ket qua tim kiem) --%>
 <div class="row-job">
   <a class="tile" href="${ctx}/job?id=${j.id}">${j.initials}</a>
@@ -13,7 +14,18 @@
   </div>
   <div class="rj-badges">
     <span class="pill green">Đang tuyển</span>
-    <span class="pill blue"><c:out value="${j.salaryText}"/></span>
+    <span class="pill blue">
+      <c:set var="rawSal" value="${fn:trim(j.salaryText)}"/>
+      <c:choose>
+        <c:when test="${empty rawSal || fn:containsIgnoreCase(fn:toLowerCase(rawSal), 'thỏa thuận') || fn:containsIgnoreCase(fn:toLowerCase(rawSal), 'thoa thuan')}">
+          Thỏa thuận
+        </c:when>
+        <c:otherwise>
+          <c:set var="cleanSal" value="${fn:replace(fn:replace(fn:replace(rawSal, '000000', ''), ' triệu', ''), ' trieu', '')}"/>
+          <c:out value="${fn:trim(cleanSal)}"/> triệu
+        </c:otherwise>
+      </c:choose>
+    </span>
   </div>
   <a class="btn btn-orange" href="${ctx}/job?id=${j.id}">Ứng tuyển ngay <svg class="ic sm"><use href="#i-arrow"/></svg></a>
 </div>
