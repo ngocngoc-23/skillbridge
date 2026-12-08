@@ -1,0 +1,52 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><c:out value="${pageTitle}"/> - SkillBridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${ctx}/assets/css/style.css">
+</head>
+<body>
+<%@ include file="icons.jspf" %>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="${ctx}/home" style="display: inline-flex; align-items: center;">
+      <svg viewBox="0 0 650 150" style="height: 38px; width: auto; display: block;">
+        <path d="M180 12 Q183 34 203 37 Q183 40 180 62 Q177 40 157 37 Q177 34 180 12 Z" fill="#E86A24"/>
+        <path d="M22 115 C68 55, 148 42, 205 72 C152 54, 82 68, 42 115 Z" fill="#0B2545"/>
+        <path d="M62 115 C100 68, 165 62, 222 86 C172 74, 118 82, 88 115 Z" fill="#1D70B8"/>
+        <path d="M132 103 C165 86, 208 88, 240 105 C208 96, 172 96, 146 107 Z" fill="#2A85D0"/>
+        <text x="255" y="110" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="78" fill="#0B2545" letter-spacing="-1">Skill</text>
+        <text x="415" y="110" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="78" fill="#0B2545" letter-spacing="-1">Bridge</text>
+      </svg>
+    </a>
+    <nav class="nav">
+      <a href="${ctx}/home" class="${nav=='home'?'active':''}">Trang chủ</a>
+      <a href="${ctx}/profile" class="${nav=='profile'?'active':''}">Hồ sơ &amp; CV</a>
+      <a href="#" title="Ngoài phạm vi module này">Tuyển dụng</a>
+      <a href="#" title="Ngoài phạm vi module này">Báo cáo &amp; Thống kê</a>
+      <a href="#" title="Ngoài phạm vi module này">Công cụ AI</a>
+    </nav>
+    <div class="tools">
+      <a class="icon-btn" href="${ctx}/home#search" title="Tìm kiếm"><svg class="ic"><use href="#i-search"/></svg></a>
+      <span class="icon-btn bell" title="Thông báo (ngoài phạm vi)"><svg class="ic"><use href="#i-bell"/></svg><i class="dot">1</i></span>
+      <details class="user">
+        <summary><span class="avatar"><c:out value="${fn:substring(candidate.fullName,0,1)}"/></span><svg class="ic sm"><use href="#i-down"/></svg></summary>
+        <div class="menu">
+          <div class="menu-name"><c:out value="${candidate.fullName}"/><small><c:out value="${candidate.email}"/></small></div>
+          <a href="${ctx}/profile">Hồ sơ của tôi</a>
+          <a href="${ctx}/profile?tab=skills">Kỹ năng</a>
+          <form method="post" action="${ctx}/logout"><input type="hidden" name="_csrf" value="${csrf}"><button type="submit">Đăng xuất</button></form>
+        </div>
+      </details>
+      <span class="toggle" title="Chế độ sáng/tối (chưa hỗ trợ)"><i></i></span>
+    </div>
+  </div>
+</header>
