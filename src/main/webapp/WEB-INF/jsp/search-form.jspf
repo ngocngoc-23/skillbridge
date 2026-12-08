@@ -1,0 +1,37 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<form class="searchbar" id="search" method="get" action="${ctx}/search">
+  <label class="field">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <input type="text" name="q" value="<c:out value='${q}'/>" placeholder="Tìm công việc, vị trí, công ty" maxlength="100">
+  </label>
+  <label class="field">
+    <svg class="ic"><use href="#i-grid"/></svg>
+    <select name="industry">
+      <option value="">Chọn ngành nghề</option>
+      <c:forEach items="${industries}" var="e">
+        <option value="${e.key}" ${industry==e.key?'selected':''}><c:out value="${e.value}"/></option>
+      </c:forEach>
+    </select>
+  </label>
+  <label class="field">
+    <svg class="ic"><use href="#i-pin"/></svg>
+    <select name="location">
+      <option value="">Chọn địa điểm</option>
+      <c:forEach items="${locations}" var="e">
+        <option value="${e.key}" ${location==e.key?'selected':''}><c:out value="${e.value}"/></option>
+      </c:forEach>
+    </select>
+  </label>
+  <label class="field">
+    <svg class="ic"><use href="#i-dollar"/></svg>
+    <select name="salary">
+      <option value="">Mức lương</option>
+      <c:forTokens items="5,10,15,20,30" delims="," var="m">
+        <option value="${m}" ${salary==m?'selected':''}>Từ ${m} triệu</option>
+      </c:forTokens>
+    </select>
+  </label>
+  <button class="btn btn-orange" type="submit">
+    <svg class="ic sm"><use href="#i-search"/></svg> Tìm việc ngay
+  </button>
+</form>

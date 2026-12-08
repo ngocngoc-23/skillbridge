@@ -1,0 +1,18 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%-- Dong tin kieu M01 (trang chu / ket qua tim kiem) --%>
+<div class="row-job">
+  <a class="tile" href="${ctx}/job?id=${j.id}">${j.initials}</a>
+  <div class="rj-main">
+    <a class="rj-title" href="${ctx}/job?id=${j.id}"><c:out value="${j.title}"/></a>
+    <div class="rj-sub">
+      <span><c:out value="${j.companyName}"/><c:if test="${j.companyVerified}"> <svg class="ic xs ok"><use href="#i-check"/></svg></c:if></span>
+      <span><svg class="ic xs"><use href="#i-pin"/></svg><c:out value="${j.locationName}"/></span>
+      <span><svg class="ic xs"><use href="#i-brief"/></svg><c:out value="${j.workType}"/></span>
+    </div>
+  </div>
+  <div class="rj-badges">
+    <span class="pill green">Đang tuyển</span>
+    <span class="pill blue"><c:out value="${j.salaryText}"/></span>
+  </div>
+  <a class="btn btn-outline" href="${ctx}/job?id=${j.id}">Ứng tuyển ngay <svg class="ic sm"><use href="#i-arrow"/></svg></a>
+</div>
