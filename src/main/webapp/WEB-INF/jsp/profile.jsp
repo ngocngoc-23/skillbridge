@@ -1,17 +1,10 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="pageTitle" value="Hồ sơ" scope="request"/>
 <%@ include file="header.jspf" %>
 <div class="wrap pad profile-layout">
-  <aside class="side">
-    <a href="${ctx}/home"><svg class="ic"><use href="#i-home"/></svg>Dashboard</a>
-    <a class="on" href="${ctx}/profile"><svg class="ic"><use href="#i-user"/></svg>Hồ sơ của tôi</a>
-    <a href="${ctx}/suggest"><svg class="ic"><use href="#i-brief"/></svg>Cơ hội việc làm</a>
-    <a href="#"><svg class="ic"><use href="#i-file"/></svg>Ứng tuyển</a>
-    <a href="#"><svg class="ic"><use href="#i-grid"/></svg>Hồ sơ nghề nghiệp</a>
-    <a href="#"><svg class="ic"><use href="#i-bell"/></svg>Thông báo</a>
-    <a href="#"><svg class="ic"><use href="#i-sliders"/></svg>Cài đặt</a>
-  </aside>
+  <%@ include file="sidebar.jspf" %>
   <div>
     <section class="panel prof-head">
       <div class="prof-top"><span class="avatar xl"><c:out value="${fn:substring(candidate.fullName,0,1)}"/></span>
