@@ -11,8 +11,12 @@
   --card: #fff;
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -364,8 +368,8 @@ h1, h2, h3, h4 {
 .sm-tabs a.on { background: var(--blue); color: #fff; border: 0; }
 
 /* M05 */
-.head-card { display: flex; align-items: center; gap: 22px; padding: 28px; }
-.hc-main { flex: 1; }
+.head-card { display: flex; align-items: center; gap: 22px; padding: 28px; flex-wrap: wrap; }
+.hc-main { flex: 1 1 280px; min-width: 0; }
 .hc-main h1 { font-size: 32px; font-weight: 800; letter-spacing: -.5px; }
 .hc-co { margin: 4px 0; color: #475569; }
 .hc-meta { color: #475569; font-size: 14px; }
@@ -375,6 +379,7 @@ h1, h2, h3, h4 {
 .match-box em { font-style: normal; font-size: 11px; color: var(--ok); font-weight: 600; }
 .lg-btn { padding: 16px 26px; font-size: 17px; }
 .detail { display: grid; grid-template-columns: 1fr 420px; gap: 24px; align-items: start; }
+.detail section[id] { scroll-margin-top: 84px; }
 .bul { margin: 0; padding-left: 20px; color: #334155; }
 .bul li { margin: 8px 0; }
 .mini-match { display: flex; align-items: center; gap: 14px; background: #f8fafc; border-radius: 12px; padding: 12px; }
@@ -390,6 +395,72 @@ h1, h2, h3, h4 {
 .st.na { color: var(--muted); }
 .link-sm { color: var(--blue); font-size: 13px; font-weight: 600; }
 .notice { background: #fef3c7; color: #92400e; padding: 12px; border-radius: 10px; font-size: 14px; margin: 0; }
+
+/* Job Detail - Card đầu kiểu 3 cột + cụm bên phải */
+.jd-top-card { align-items: center; padding: 28px 32px; flex-wrap: wrap; }
+.jd-logo-box { margin-top: 2px; }
+.jd-top-main { flex: 1 1 280px; min-width: 0; }
+.jd-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.jd-title-row h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+.jd-verified { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; flex: none; }
+.jd-salary-line { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.jd-salary-val { font-size: 18px; font-weight: 800; color: var(--ok); }
+.jd-co-inline { display: inline-flex; align-items: center; gap: 6px; color: #475569; font-size: 14px; }
+.jd-meta-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 18px 0 6px; }
+.jd-meta-item { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.jd-meta-ico { width: 38px; height: 38px; border-radius: 10px; background: #eef4ff; color: var(--blue); display: grid; place-items: center; flex: none; }
+.jd-meta-item small { display: block; font-size: 12px; color: var(--muted); }
+.jd-meta-item strong { display: block; font-size: 14px; color: var(--text); }
+
+.jd-right-group { display: flex; align-items: center; gap: 20px; flex: 0 1 auto; min-width: 0; }
+.jd-right-group .match-box { flex: none; margin-right: 4px; }
+.jd-right-actions { display: flex; flex-direction: column; gap: 12px; min-width: 150px; }
+.jd-apply-ready:disabled,
+.btn-orange.jd-apply-ready { opacity: 1; }
+.jd-save-btn { margin-top: 2px; padding: 9px 16px; border-radius: 10px; font-size: 13px; justify-content: center; border-color: var(--blue); color: var(--blue); }
+.jd-save-btn:hover { background: #eef4ff; }
+.jd-save-btn.saved { background: #fff1e0; border-color: var(--orange); color: var(--orange); }
+
+/* Địa điểm làm việc - Danh sách rõ ràng */
+.jd-loc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.jd-loc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.jd-loc-row:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.jd-loc-pin {
+  color: var(--text);
+  margin-top: 3px;
+  flex: none;
+}
+
+.jd-loc-txt {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.jd-loc-city {
+  font-weight: 700;
+  color: var(--blue);
+  margin-right: 4px;
+}
 
 /* M02 */
 .profile-layout { display: grid; grid-template-columns: 256px 1fr; gap: 24px; align-items: start; }
@@ -484,17 +555,69 @@ body.auth {
 .chk.small { font-size: 13px; color: var(--text); margin: 4px 0 22px; }
 .linkbtn { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--orange); font-weight: 600; cursor: pointer; font: inherit; }
 
-/* Responsive chung cho split (trang đăng ký) */
+/* Responsive chung cho toàn bộ trang */
+@media (max-width: 1180px) {
+  .wrap { padding: 0 24px; }
+  .jd-salary-val,
+  .jd-meta-item strong {
+    white-space: normal;
+  }
+  .jd-right-group {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+}
+
 @media (max-width: 1000px) {
   .two-col, .detail, .profile-layout, .split { grid-template-columns: 1fr; }
   .nav { display: none; }
   .footer-in { grid-template-columns: 1fr 1fr; }
-  .head-card { flex-wrap: wrap; }
+  .head-card, .jd-top-card { flex-wrap: wrap; }
+  .jd-meta-3col { grid-template-columns: 1fr; gap: 12px; }
+  .jd-cta-row { flex-direction: column; align-items: stretch; }
   .hero h1 { font-size: 34px; }
   .hero-img { opacity: .35; }
   .split-l { padding: 30px; }
   .split-r { padding: 0 20px 30px; }
   .card-r { padding: 30px; }
+}
+
+@media (max-width: 900px) {
+  .wrap.pad { padding-top: 24px; padding-bottom: 40px; }
+  .panel, .jd-top-card { padding: 20px; }
+  .jd-title-row h1, .hc-main h1 { font-size: 24px; }
+
+  html:has(.split),
+  body:has(.split) {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .split {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: 24px 16px;
+    gap: 20px;
+  }
+
+  .split-l { text-align: left; width: 100%; max-width: 480px; margin: 0 auto; }
+  .split-l h2 { font-size: clamp(24px, 6vw, 34px); line-height: 1.2; margin-top: 12px; }
+  .split-r { width: 100%; display: flex; justify-content: center; }
+  .card-r { width: 100%; max-width: 480px; padding: 24px 20px !important; border-radius: 20px; }
+  .card-r .box-in { height: 46px !important; margin-bottom: 12px !important; }
+  .card-r .pill-btn { width: 100%; height: 46px !important; justify-content: center; }
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 14px; }
+  .jd-right-group { flex-direction: column; align-items: stretch; }
+  .jd-right-group .match-box { width: 100%; }
+  .jd-right-actions { width: 100%; }
+  .lg-btn { width: 100%; justify-content: center; padding: 13px 18px; font-size: 15px; }
 }
 
 @media (min-width: 901px) {
@@ -540,30 +663,6 @@ body.auth {
   .card-r .chk.small { margin: 4px 0 12px !important; font-size: 13px; line-height: 1.35; }
   .card-r .pill-btn { height: clamp(42px, 5.5vh, 48px) !important; width: 100%; justify-content: center; }
   .card-r .alt { margin-top: clamp(10px, 1.5vh, 16px) !important; margin-bottom: 0 !important; }
-}
-
-@media (max-width: 900px) {
-  html:has(.split),
-  body:has(.split) {
-    height: auto;
-    min-height: 100dvh;
-    overflow-y: auto;
-  }
-
-  .split {
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-    padding: 24px 16px;
-    gap: 20px;
-  }
-
-  .split-l { text-align: left; width: 100%; max-width: 480px; margin: 0 auto; }
-  .split-l h2 { font-size: clamp(24px, 6vw, 34px); line-height: 1.2; margin-top: 12px; }
-  .split-r { width: 100%; display: flex; justify-content: center; }
-  .card-r { width: 100%; max-width: 480px; padding: 24px 20px !important; border-radius: 20px; }
-  .card-r .box-in { height: 46px !important; margin-bottom: 12px !important; }
-  .card-r .pill-btn { width: 100%; height: 46px !important; justify-content: center; }
 }
 
 /* =====================================================================
@@ -720,4 +819,14 @@ html body.auth main.login .alt {
     align-items: flex-start !important;
     padding: 12px 0 !important;
   }
+}
+/* Nút Ứng tuyển ngay màu cam trong danh sách việc làm */
+.row-job .btn-orange {
+  background: linear-gradient(90deg, var(--orange), var(--orange2));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, .3);
+}
+
+.row-job .btn-orange:hover {
+  filter: brightness(0.96);
 }

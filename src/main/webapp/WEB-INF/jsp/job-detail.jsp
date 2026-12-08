@@ -7,35 +7,75 @@
   <%@ include file="sidebar.jspf" %>
 
   <div>
-    <section class="panel head-card">
-      <div class="tile lg">${job.initials}</div>
-      <div class="hc-main">
+    <section class="panel head-card jd-top-card">
+      <div class="tile lg jd-logo-box">${job.initials}</div>
+
+      <div class="jd-top-main">
         <h1><c:out value="${job.title}"/></h1>
-        <div class="hc-co"><span class="chip orange">Cty</span> <c:out value="${job.companyName}"/></div>
-        <div class="hc-meta">
-          <svg class="ic xs ok"><use href="#i-dollar"/></svg> <c:out value="${job.salaryText}"/> • 10 ứng tuyển
-          - <svg class="ic xs"><use href="#i-pin"/></svg> <c:out value="${job.locationName}"/> • Còn ${job.daysLeft} ngày
+
+        <div class="jd-salary-line">
+          <span class="jd-salary-val"><c:out value="${job.salaryText}"/></span>
+          <span class="jd-co-inline"><span class="chip orange">Cty</span> <c:out value="${job.companyName}"/></span>
+        </div>
+
+        <div class="jd-meta-3col">
+          <div class="jd-meta-item">
+            <div class="jd-meta-ico">
+              <svg class="ic sm"><use href="#i-pin"/></svg>
+            </div>
+            <div>
+              <small>Địa điểm</small>
+              <strong><c:out value="${job.locationName}"/></strong>
+            </div>
+          </div>
+
+          <div class="jd-meta-item">
+            <div class="jd-meta-ico">
+              <svg class="ic sm"><use href="#i-star"/></svg>
+            </div>
+            <div>
+              <small>Hình thức làm việc</small>
+              <strong><c:out value="${job.workType}"/></strong>
+            </div>
+          </div>
+
+          <div class="jd-meta-item">
+            <div class="jd-meta-ico">
+              <svg class="ic sm"><use href="#i-clock"/></svg>
+            </div>
+            <div>
+              <small>Hạn ứng tuyển</small>
+              <strong>Còn ${job.daysLeft} ngày</strong>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="match-box">
-        <small>Mức độ phù hợp</small>
-        <c:choose>
-          <c:when test="${job.match.computed}">
-            <b>${job.match.percent}%</b>
-            <em>
-              <c:choose>
-                <c:when test="${job.match.percent>=80}">Đánh giá cao</c:when>
-                <c:when test="${job.match.percent>=50}">Khá phù hợp</c:when>
-                <c:otherwise>Cần cải thiện</c:otherwise>
-              </c:choose>
-            </em>
-          </c:when>
-          <c:otherwise>
-            <b>--</b><em>Chưa tính được</em>
-          </c:otherwise>
-        </c:choose>
+
+      <div class="jd-right-group">
+        <div class="match-box">
+          <small>Mức độ phù hợp</small>
+          <c:choose>
+            <c:when test="${job.match.computed}">
+              <b>${job.match.percent}%</b>
+              <em>
+                <c:choose>
+                  <c:when test="${job.match.percent>=80}">Đánh giá cao</c:when>
+                  <c:when test="${job.match.percent>=50}">Khá phù hợp</c:when>
+                  <c:otherwise>Cần cải thiện</c:otherwise>
+                </c:choose>
+              </em>
+            </c:when>
+            <c:otherwise>
+              <b>--</b><em>Chưa tính được</em>
+            </c:otherwise>
+          </c:choose>
+        </div>
+
+        <div class="jd-right-actions">
+          <button class="btn btn-orange lg-btn jd-apply-ready" type="button" id="btnApplyJob" title="Ứng tuyển thuộc UC06 – ngoài phạm vi module">Ứng tuyển ngay</button>
+          <button class="btn btn-outline jd-save-btn" type="button" id="btnSaveJob" aria-pressed="false" title="Lưu tin tuyển dụng">♡ Lưu tin</button>
+        </div>
       </div>
-      <button class="btn btn-orange lg-btn" type="button" disabled title="Ứng tuyển thuộc UC06 – ngoài phạm vi module">Ứng tuyển ngay</button>
     </section>
 
     <div class="tabs-pill sm-tabs">
@@ -104,5 +144,36 @@
     </div>
   </div>
 </div>
+
+<script>
+  document.querySelectorAll('.sm-tabs a[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      document.querySelectorAll('.sm-tabs a').forEach(function (a) {
+        a.classList.remove('on');
+      });
+      this.classList.add('on');
+    });
+  });
+
+  (function () {
+    var btnSave = document.getElementById('btnSaveJob');
+    if (btnSave) {
+      btnSave.addEventListener('click', function () {
+        var saved = btnSave.getAttribute('aria-pressed') === 'true';
+        var nextState = !saved;
+        btnSave.setAttribute('aria-pressed', String(nextState));
+        btnSave.classList.toggle('saved', nextState);
+        btnSave.textContent = nextState ? '♥ Đã lưu tin' : '♡ Lưu tin';
+      });
+    }
+
+    var btnApply = document.getElementById('btnApplyJob');
+    if (btnApply) {
+      btnApply.addEventListener('click', function () {
+        alert('Tính năng ứng tuyển thuộc UC06 – ngoài phạm vi module hiện tại.');
+      });
+    }
+  })();
+</script>
 
 <%@ include file="footer.jspf" %>
