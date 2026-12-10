@@ -27,7 +27,7 @@ public class AuthFilter implements Filter {
             res.sendError(HttpServletResponse.SC_FORBIDDEN, "CSRF token không hợp lệ");
             return;
         }
-        boolean isPublic = path.equals("/login") || path.equals("/register") || path.equals("/verify");
+        boolean isPublic = path.equals("/login") || path.equals("/register") || path.equals("/verify") || path.equals("/forgot-password") || path.equals("/reset-password");
         boolean loggedIn = session.getAttribute("candidate") != null;
         if (!isPublic && !loggedIn) { res.sendRedirect(req.getContextPath() + "/login"); return; }
         if (isPublic && loggedIn && !"POST".equalsIgnoreCase(req.getMethod())) { res.sendRedirect(req.getContextPath() + "/home"); return; }

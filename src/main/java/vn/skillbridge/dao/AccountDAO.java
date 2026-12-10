@@ -93,6 +93,10 @@ public class AccountDAO {
             ps.setInt(1, tokenId); ps.executeUpdate();
         }
     }
+
+    /** Dùng OTP mới nhất còn hiệu lực cho cả xác thực và đặt lại mật khẩu. */
+    public void consumeToken(int tokenId) throws SQLException { markTokenUsed(tokenId); }
+
     public void markTokenUsed(int tokenId) throws SQLException {
         try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement("UPDATE ACCOUNT_TOKEN SET used_at=SYSDATETIME() WHERE token_id=?")) {
             ps.setInt(1, tokenId); ps.executeUpdate();

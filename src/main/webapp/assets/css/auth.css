@@ -1,0 +1,17 @@
+/* Styles rieng cho cac trang xac thuc, khong sua style.css dung chung. */
+.password-field{position:relative;width:100%;}
+.password-field .box-in{width:100%;padding-right:52px;margin-bottom:16px;}
+.eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;background:transparent;color:#64748b;cursor:pointer;border-radius:50%;}
+.eye:hover,.eye:focus-visible{color:#0b2a6b;background:#eef4ff;outline:none;}
+.pill-in .eye{right:10px;}
+.pill-in input[type=password],.pill-in input[type=text]{padding-right:48px;}
+.auth-extra{max-width:480px;margin:6vh auto;padding:36px;background:#fff;border-radius:22px;box-shadow:0 16px 50px rgba(11,42,107,.10);}
+.auth-extra .a-logo{display:inline-flex;margin-bottom:24px;color:#0b2545;font-size:25px;font-weight:800;}
+.auth-extra form{display:flex;flex-direction:column;gap:14px;}
+.auth-extra .box-in{width:100%;}
+@media(max-width:600px){.auth-extra{margin:20px 14px;padding:24px 18px;}}
+
+/* Nut hien/an mat khau tren cac trang xac thuc */
+.auth .eye{z-index:2;min-width:32px;min-height:32px;touch-action:manipulation;}
+.auth .eye .ic{pointer-events:none;}
+.auth .chk input[type="checkbox"]{width:16px;height:16px;accent-color:#0b2a6b;cursor:pointer;}
