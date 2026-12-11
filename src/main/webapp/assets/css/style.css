@@ -864,8 +864,8 @@ html body.auth main.login .alt {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 0;
-  min-width: 150px;
+  flex: 1 1 180px;
+  min-width: 165px;
 }
 
 .sb-search-bar .sb-combo-input {
@@ -874,18 +874,27 @@ html body.auth main.login .alt {
   background: transparent;
   outline: none;
   font: inherit;
-  color: inherit;
-  padding-right: 18px;
+  font-size: 14px;
+  color: var(--text);
+  padding-right: 28px;
 }
 
 .sb-search-bar .sb-combo-arrow {
   position: absolute;
-  right: 10px;
+  right: 12px;
   top: 50%;
-  transform: translateY(-50%);
+  transform: translateY(-50%) rotate(0deg);
   pointer-events: none;
-  opacity: 0.7;
-  font-size: 13px;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.sb-search-bar .sb-combo.open .sb-combo-arrow {
+  transform: translateY(-50%) rotate(180deg);
+  color: var(--blue);
 }
 
 .sb-search-bar .sb-combo-menu {

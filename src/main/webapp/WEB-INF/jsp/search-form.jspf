@@ -1,11 +1,23 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <form class="searchbar sb-search-bar" id="search" method="get" action="${ctx}/search">
-  <label class="field">
+  <%-- Tìm kiếm nhanh: gõ từ khóa/loại hình hiện lọc ngay + chọn nhanh gợi ý --%>
+  <div class="field sb-combo" data-combo="q">
     <svg class="ic"><use href="#i-search"/></svg>
-    <input type="text" name="q" value="<c:out value='${q}'/>" placeholder="Tìm công việc, vị trí, công ty" maxlength="100">
-  </label>
+    <input type="text" name="q" class="sb-combo-input" value="<c:out value='${q}'/>" placeholder="Tìm công việc, vị trí, công ty" maxlength="100" autocomplete="off">
+    <span class="sb-combo-arrow" aria-hidden="true">
+      <svg class="ic xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </span>
+    <div class="sb-combo-menu">
+      <div class="sb-combo-opt" data-value="Full-time" data-label="Full-time">Full-time</div>
+      <div class="sb-combo-opt" data-value="Part-time" data-label="Part-time">Part-time</div>
+      <div class="sb-combo-opt" data-value="Thực tập" data-label="Thực tập">Thực tập</div>
+      <div class="sb-combo-opt" data-value="Remote" data-label="Remote">Remote</div>
+      <div class="sb-combo-opt" data-value="Hybrid" data-label="Hybrid">Hybrid</div>
+      <div class="sb-combo-opt" data-value="Freelance" data-label="Freelance">Freelance</div>
+    </div>
+  </div>
 
-  <%-- Ngành nghề: cho phép nhập lọc + xổ thẳng đúng bề rộng ô --%>
+  <%-- Ngành nghề: gõ từ khóa lọc ngay + xổ thẳng đúng bề rộng ô --%>
   <div class="field sb-combo" data-combo="industry">
     <svg class="ic"><use href="#i-grid"/></svg>
     <input type="hidden" name="industry" value="<c:out value='${industry}'/>">
@@ -14,9 +26,10 @@
       <c:if test="${industry == e.key}"><c:set var="industryLabel" value="${e.value}"/></c:if>
     </c:forEach>
     <input type="text" class="sb-combo-input" value="<c:out value='${industryLabel}'/>" placeholder="Chọn ngành nghề" autocomplete="off">
-    <span class="sb-combo-arrow">⌄</span>
+    <span class="sb-combo-arrow" aria-hidden="true">
+      <svg class="ic xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </span>
     <div class="sb-combo-menu">
-      <div class="sb-combo-opt" data-value="" data-label="">Chọn ngành nghề</div>
       <c:forEach items="${industries}" var="e">
         <div class="sb-combo-opt ${industry == e.key ? 'active' : ''}" data-value="<c:out value='${e.key}'/>" data-label="<c:out value='${e.value}'/>">
           <c:out value="${e.value}"/>
@@ -25,7 +38,7 @@
     </div>
   </div>
 
-  <%-- Địa điểm: cho phép nhập lọc + xổ thẳng đúng bề rộng ô --%>
+  <%-- Địa điểm: gõ từ/chữ không dấu lọc ngay + xổ thẳng đúng bề rộng ô --%>
   <div class="field sb-combo" data-combo="location">
     <svg class="ic"><use href="#i-pin"/></svg>
     <input type="hidden" name="location" value="<c:out value='${location}'/>">
@@ -34,9 +47,10 @@
       <c:if test="${location == e.key}"><c:set var="locationLabel" value="${e.value}"/></c:if>
     </c:forEach>
     <input type="text" class="sb-combo-input" value="<c:out value='${locationLabel}'/>" placeholder="Chọn địa điểm" autocomplete="off">
-    <span class="sb-combo-arrow">⌄</span>
+    <span class="sb-combo-arrow" aria-hidden="true">
+      <svg class="ic xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </span>
     <div class="sb-combo-menu">
-      <div class="sb-combo-opt" data-value="" data-label="">Chọn địa điểm</div>
       <c:forEach items="${locations}" var="e">
         <div class="sb-combo-opt ${location == e.key ? 'active' : ''}" data-value="<c:out value='${e.key}'/>" data-label="<c:out value='${e.value}'/>">
           <c:out value="${e.value}"/>
@@ -45,23 +59,30 @@
     </div>
   </div>
 
-  <%-- Mức lương: cho phép nhập lọc + xổ thẳng đúng bề rộng ô --%>
+  <%-- Mức lương: gõ số tự nhảy tới khoảng tương ứng hoặc gõ chữ lọc khoảng --%>
   <div class="field sb-combo" data-combo="salary">
     <svg class="ic"><use href="#i-dollar"/></svg>
     <input type="hidden" name="salary" value="<c:out value='${salary}'/>">
     <c:set var="salaryLabel" value=""/>
-    <c:forTokens items="5,10,15,20,30" delims="," var="m">
-      <c:if test="${salary == m}"><c:set var="salaryLabel" value="Từ ${m} triệu"/></c:if>
-    </c:forTokens>
+    <c:choose>
+      <c:when test="${salary == '0-5'}"><c:set var="salaryLabel" value="Dưới 5 triệu"/></c:when>
+      <c:when test="${salary == '5-10'}"><c:set var="salaryLabel" value="5 - 10 triệu"/></c:when>
+      <c:when test="${salary == '10-15'}"><c:set var="salaryLabel" value="10 - 15 triệu"/></c:when>
+      <c:when test="${salary == '15-20'}"><c:set var="salaryLabel" value="15 - 20 triệu"/></c:when>
+      <c:when test="${salary == '20-30'}"><c:set var="salaryLabel" value="20 - 30 triệu"/></c:when>
+      <c:when test="${salary == '30-'}"><c:set var="salaryLabel" value="Trên 30 triệu"/></c:when>
+    </c:choose>
     <input type="text" class="sb-combo-input" value="<c:out value='${salaryLabel}'/>" placeholder="Mức lương" autocomplete="off">
-    <span class="sb-combo-arrow">⌄</span>
+    <span class="sb-combo-arrow" aria-hidden="true">
+      <svg class="ic xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </span>
     <div class="sb-combo-menu">
-      <div class="sb-combo-opt" data-value="" data-label="">Mức lương</div>
-      <c:forTokens items="5,10,15,20,30" delims="," var="m">
-        <div class="sb-combo-opt ${salary == m ? 'active' : ''}" data-value="${m}" data-label="Từ ${m} triệu">
-          Từ ${m} triệu
-        </div>
-      </c:forTokens>
+      <div class="sb-combo-opt ${salary == '0-5' ? 'active' : ''}" data-value="0-5" data-label="Dưới 5 triệu">Dưới 5 triệu</div>
+      <div class="sb-combo-opt ${salary == '5-10' ? 'active' : ''}" data-value="5-10" data-label="5 - 10 triệu">5 - 10 triệu</div>
+      <div class="sb-combo-opt ${salary == '10-15' ? 'active' : ''}" data-value="10-15" data-label="10 - 15 triệu">10 - 15 triệu</div>
+      <div class="sb-combo-opt ${salary == '15-20' ? 'active' : ''}" data-value="15-20" data-label="15 - 20 triệu">15 - 20 triệu</div>
+      <div class="sb-combo-opt ${salary == '20-30' ? 'active' : ''}" data-value="20-30" data-label="20 - 30 triệu">20 - 30 triệu</div>
+      <div class="sb-combo-opt ${salary == '30-' ? 'active' : ''}" data-value="30-" data-label="Trên 30 triệu">Trên 30 triệu</div>
     </div>
   </div>
 
@@ -75,21 +96,78 @@
   var form = document.getElementById('search');
   if (!form) return;
 
+  function normalizeVi(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .trim();
+  }
+
+  function resolveSalaryByNumber(raw) {
+    var match = String(raw || '').trim().match(/^\d+(?:[.,]\d+)?/);
+    if (!match) return null;
+    var num = parseFloat(match[0].replace(',', '.'));
+    if (isNaN(num) || num < 0) return null;
+
+    if (num < 5) return '0-5';
+    if (num <= 10) return '5-10';
+    if (num <= 15) return '10-15';
+    if (num <= 20) return '15-20';
+    if (num <= 30) return '20-30';
+    return '30-';
+  }
+
   form.querySelectorAll('.sb-combo').forEach(function (combo) {
-    var hiddenInput = combo.querySelector('input[type="hidden"]');
+    var comboType = combo.dataset.combo;
+    var isFreeText = comboType === 'q';
+    var isSalary = comboType === 'salary';
+    var hiddenInput = isFreeText ? null : combo.querySelector('input[type="hidden"]');
     var textInput = combo.querySelector('.sb-combo-input');
     var menu = combo.querySelector('.sb-combo-menu');
-    var opts = Array.from(menu.querySelectorAll('.sb-combo-opt'));
+    var opts = menu ? Array.from(menu.querySelectorAll('.sb-combo-opt')) : [];
+
+    function selectOption(opt) {
+      if (!opt) return;
+      var val = opt.dataset.value || '';
+      var lbl = opt.dataset.label || '';
+      if (hiddenInput) hiddenInput.value = val;
+      textInput.value = lbl;
+      opts.forEach(function (o) { o.classList.remove('active'); });
+      if (val !== '') opt.classList.add('active');
+      combo.classList.remove('open');
+    }
 
     function filterOptions() {
-      var kw = textInput.value.trim().toLowerCase();
+      var rawKw = textInput.value.trim();
+      var normKw = normalizeVi(rawKw);
+      var matchedVal = isSalary ? resolveSalaryByNumber(rawKw) : null;
       var visibleCount = 0;
+
+      opts.forEach(function (o) { o.classList.remove('active'); });
+
       opts.forEach(function (opt) {
-        var txt = (opt.dataset.label || opt.textContent).trim().toLowerCase();
-        var match = kw === '' || txt.indexOf(kw) !== -1;
+        var val = opt.dataset.value || '';
+        var normTxt = normalizeVi(opt.dataset.label || opt.textContent);
+        var match = false;
+
+        if (normKw === '') {
+          match = true;
+        } else if (matchedVal) {
+          match = (val === matchedVal);
+          if (match) opt.classList.add('active');
+        } else if (isFreeText) {
+          match = (normTxt.indexOf(normKw) !== -1);
+          if (match) opt.classList.add('active');
+        } else {
+          match = (val !== '') && (normTxt.indexOf(normKw) !== -1);
+        }
+
         opt.style.display = match ? '' : 'none';
         if (match) visibleCount++;
       });
+
       return visibleCount;
     }
 
@@ -97,29 +175,52 @@
       form.querySelectorAll('.sb-combo.open').forEach(function (other) {
         if (other !== combo) other.classList.remove('open');
       });
-      filterOptions();
-      combo.classList.add('open');
+      var count = filterOptions();
+      if (count > 0 || !isFreeText) {
+        combo.classList.add('open');
+      } else {
+        combo.classList.remove('open');
+      }
     }
 
     textInput.addEventListener('focus', openMenu);
     textInput.addEventListener('click', openMenu);
 
     textInput.addEventListener('input', function () {
-      hiddenInput.value = '';
-      filterOptions();
-      combo.classList.add('open');
+      if (hiddenInput) hiddenInput.value = '';
+      openMenu();
+    });
+
+    textInput.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+
+      if (isSalary) {
+        var matchedVal = resolveSalaryByNumber(textInput.value);
+        if (matchedVal) {
+          var targetOpt = opts.find(function (o) { return (o.dataset.value || '') === matchedVal; });
+          if (targetOpt) {
+            e.preventDefault();
+            selectOption(targetOpt);
+            return;
+          }
+        }
+      }
+
+      if (!isFreeText) {
+        var firstVisible = opts.find(function (o) {
+          return o.style.display !== 'none' && (o.dataset.value || '') !== '';
+        });
+        if (firstVisible && textInput.value.trim() !== '') {
+          e.preventDefault();
+          selectOption(firstVisible);
+        }
+      }
     });
 
     opts.forEach(function (opt) {
       opt.addEventListener('mousedown', function (e) {
         e.preventDefault();
-        var val = opt.dataset.value || '';
-        var lbl = opt.dataset.label || '';
-        hiddenInput.value = val;
-        textInput.value = lbl;
-        opts.forEach(function (o) { o.classList.remove('active'); });
-        if (val !== '') opt.classList.add('active');
-        combo.classList.remove('open');
+        selectOption(opt);
       });
     });
 
@@ -127,7 +228,7 @@
       setTimeout(function () {
         if (!combo.contains(document.activeElement)) {
           combo.classList.remove('open');
-          if (!hiddenInput.value) {
+          if (hiddenInput && !hiddenInput.value) {
             textInput.value = '';
           }
         }
