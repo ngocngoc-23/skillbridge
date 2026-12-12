@@ -62,22 +62,27 @@ h1, h2, h3, h4 {
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 40;
 }
 
 .topbar-in {
   display: flex;
   align-items: center;
-  gap: 36px;
+  gap: 24px;
   height: 64px;
-  padding: 0 28px;
+  padding: 0 24px;
+}
+
+.brand {
+  flex: none;
 }
 
 .nav {
   display: flex;
-  gap: 36px;
+  gap: 24px;
   flex: 1;
-  margin-left: 20px;
+  margin-left: 12px;
+  min-width: 0;
 }
 
 .nav a {
@@ -86,6 +91,7 @@ h1, h2, h3, h4 {
   padding: 20px 4px;
   border-bottom: 2px solid transparent;
   color: #1e293b;
+  white-space: nowrap;
 }
 
 .nav a.active {
@@ -97,7 +103,8 @@ h1, h2, h3, h4 {
 .tools {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  flex: none;
 }
 
 .icon-btn {
@@ -107,6 +114,7 @@ h1, h2, h3, h4 {
   place-items: center;
   width: 34px;
   height: 34px;
+  flex: none;
 }
 
 .dot {
@@ -142,7 +150,7 @@ h1, h2, h3, h4 {
   flex: none;
 }
 
-.user { position: relative; }
+.user { position: relative; flex: none; }
 .user summary {
   list-style: none;
   cursor: pointer;
@@ -150,6 +158,7 @@ h1, h2, h3, h4 {
   align-items: center;
   gap: 4px;
   color: var(--muted);
+  white-space: nowrap;
 }
 .user summary::-webkit-details-marker { display: none; }
 
@@ -163,6 +172,7 @@ h1, h2, h3, h4 {
   box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
   min-width: 220px;
   padding: 8px;
+  z-index: 60;
 }
 
 .menu a, .menu button {
@@ -181,6 +191,42 @@ h1, h2, h3, h4 {
 .menu-name { padding: 8px 12px; font-weight: 600; }
 .menu-name small { display: block; color: var(--muted); font-weight: 400; }
 
+/* Nút Nhà tuyển dụng gọn đẹp trên header */
+.employer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.employer-btn:hover {
+  background: #ffedd5;
+  border-color: var(--orange);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.16);
+}
+
+.employer-btn .employer-label {
+  display: inline;
+  color: #475569;
+  font-weight: 500;
+}
+
+.employer-btn .employer-action {
+  color: var(--orange);
+  font-weight: 700;
+}
+
+/* Nút chuyển chế độ sáng/tối */
 .toggle {
   width: 56px;
   height: 32px;
@@ -188,6 +234,7 @@ h1, h2, h3, h4 {
   background: #e2e8f0;
   position: relative;
   display: inline-block;
+  flex: none;
 }
 
 .toggle i {
@@ -199,6 +246,11 @@ h1, h2, h3, h4 {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+}
+
+.tools .theme-toggle {
+  margin-left: 10px;
+  cursor: pointer;
 }
 
 /* buttons / pills */
@@ -284,17 +336,20 @@ h1, h2, h3, h4 {
 .hero h1 { font-size: 46px; line-height: 1.1; font-weight: 800; margin: 20px 0 14px; max-width: 560px; letter-spacing: -1px; }
 .hero h1 em { font-style: normal; color: var(--orange); }
 .hero p { max-width: 520px; color: #334155; }
-.hero + .wrap .searchbar { margin-top: -44px; margin-bottom: 18px; position: relative; }
+.hero + .wrap .searchbar { margin-top: -44px; margin-bottom: 18px; }
 
 .searchbar {
   display: flex;
   gap: 12px;
   background: #fff;
-  padding: 16px 18px;
+  padding: 14px 18px;
   border-radius: 18px;
   box-shadow: 0 10px 30px rgba(30, 64, 175, .12);
   margin-bottom: 18px;
   flex-wrap: wrap;
+  position: relative;
+  top: auto;
+  z-index: 20;
 }
 
 .field {
@@ -306,7 +361,7 @@ h1, h2, h3, h4 {
   border: 1.5px solid #bcd0f5;
   border-radius: 10px;
   padding: 0 12px;
-  height: 50px;
+  height: 48px;
   color: var(--blue);
 }
 
@@ -417,7 +472,7 @@ h1, h2, h3, h4 {
 .link-sm { color: var(--blue); font-size: 13px; font-weight: 600; }
 .notice { background: #fef3c7; color: #92400e; padding: 12px; border-radius: 10px; font-size: 14px; margin: 0; }
 
-/* Job Detail - Card đầu kiểu 3 cột + cụm bên phải */
+/* Job Detail */
 .jd-top-card { align-items: center; padding: 28px 32px; flex-wrap: wrap; }
 .jd-logo-box { margin-top: 2px; }
 .jd-top-main { flex: 1 1 280px; min-width: 0; }
@@ -442,7 +497,6 @@ h1, h2, h3, h4 {
 .jd-save-btn:hover { background: #eef4ff; }
 .jd-save-btn.saved { background: #fff1e0; border-color: var(--orange); color: var(--orange); }
 
-/* Địa điểm làm việc - Danh sách rõ ràng */
 .jd-loc-list {
   display: flex;
   flex-direction: column;
@@ -577,6 +631,10 @@ body.auth {
 .linkbtn { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--orange); font-weight: 600; cursor: pointer; font: inherit; }
 
 /* Responsive chung cho toàn bộ trang */
+@media (max-width: 1280px) {
+  .nav { gap: 16px; margin-left: 6px; }
+}
+
 @media (max-width: 1180px) {
   .wrap { padding: 0 24px; }
   .jd-salary-val,
@@ -631,6 +689,10 @@ body.auth {
   .card-r { width: 100%; max-width: 480px; padding: 24px 20px !important; border-radius: 20px; }
   .card-r .box-in { height: 46px !important; margin-bottom: 12px !important; }
   .card-r .pill-btn { width: 100%; height: 46px !important; justify-content: center; }
+}
+
+@media (max-width: 768px) {
+  .employer-btn { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -855,9 +917,7 @@ html body.auth main.login .alt {
 
 /* Combobox nhập lọc & xổ thẳng đúng bề rộng từng ô */
 .searchbar.sb-search-bar {
-  position: relative;
   overflow: visible;
-  z-index: 25;
 }
 
 .sb-search-bar .field.sb-combo {
@@ -910,7 +970,7 @@ html body.auth main.login .alt {
   border: 1px solid rgba(15, 23, 42, 0.14);
   border-radius: 12px;
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
-  z-index: 999;
+  z-index: 30;
 }
 
 .sb-search-bar .sb-combo.open .sb-combo-menu {

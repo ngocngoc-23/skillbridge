@@ -64,7 +64,12 @@
         </div>
       </details>
 
-      <span class="toggle" title="Chế độ sáng/tối (đang phát triển)"><i></i></span>
+      <a class="employer-btn" href="${ctx}/employer" title="Dành cho nhà tuyển dụng">
+        <span class="employer-label">Nhà tuyển dụng</span>
+        <span class="employer-action">Đăng tuyển ngay &raquo;</span>
+      </a>
+
+      <span class="toggle theme-toggle" title="Chế độ sáng/tối (đang phát triển)"><i></i></span>
     </div>
   </div>
 </header>

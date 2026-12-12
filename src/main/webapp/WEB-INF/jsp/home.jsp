@@ -14,9 +14,8 @@
   <%@ include file="search-form.jspf" %>
   <div class="two-col">
     <section>
-      <div class="sec-head">
+      <div class="sec-head" id="job-list-head">
         <h2>Việc làm nổi bật</h2>
-        <a href="${ctx}/suggest">Xem tất cả <svg class="ic xs"><use href="#i-arrow"/></svg></a>
       </div>
       <div class="list">
         <c:forEach items="${jobs}" var="j"><%@ include file="job-row.jspf" %></c:forEach>
@@ -48,12 +47,26 @@
 
 <script>
 (function () {
+  var SCROLL_PAGE_KEY = 'skillbridge_scroll_on_page_change';
   var prevBtn = document.getElementById('btnPrevPage');
   var nextBtn = document.getElementById('btnNextPage');
   var curEl = document.getElementById('currentPageNum');
   var totEl = document.getElementById('totalPageNum');
   var listEl = document.querySelector('.two-col .list');
+  var headEl = document.getElementById('job-list-head') || document.querySelector('.two-col .sec-head') || listEl;
   if (!prevBtn || !nextBtn || !curEl || !totEl) return;
+
+  function scrollToSection() {
+    if (!headEl) return;
+    headEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  try {
+    if (sessionStorage.getItem(SCROLL_PAGE_KEY) === '1' || window.location.hash === '#job-list-head') {
+      sessionStorage.removeItem(SCROLL_PAGE_KEY);
+      setTimeout(scrollToSection, 30);
+    }
+  } catch (e) {}
 
   var params = new URLSearchParams(window.location.search);
   var urlPage = parseInt(params.get('page') || '1', 10);
@@ -72,6 +85,9 @@
 
     function goToPage(targetPage) {
       if (targetPage < 1 || targetPage > serverTotal) return;
+      try {
+        sessionStorage.setItem(SCROLL_PAGE_KEY, '1');
+      } catch (e) {}
       params.set('page', String(targetPage));
       window.location.search = params.toString();
     }
@@ -106,7 +122,7 @@
     if (page > 1) {
       page--;
       renderClientPage();
-      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToSection();
     }
   });
 
@@ -114,7 +130,7 @@
     if (page < totalPages) {
       page++;
       renderClientPage();
-      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToSection();
     }
   });
 

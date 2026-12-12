@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<form class="searchbar sb-search-bar" id="search" method="get" action="${ctx}/search">
+<form class="searchbar sb-search-bar" id="search" method="get" action="${ctx}/home">
   <%-- Tìm kiếm nhanh: gõ từ khóa/loại hình hiện lọc ngay + chọn nhanh gợi ý --%>
   <div class="field sb-combo" data-combo="q">
     <svg class="ic"><use href="#i-search"/></svg>
@@ -8,12 +8,11 @@
       <svg class="ic xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
     </span>
     <div class="sb-combo-menu">
-      <div class="sb-combo-opt" data-value="Full-time" data-label="Full-time">Full-time</div>
-      <div class="sb-combo-opt" data-value="Part-time" data-label="Part-time">Part-time</div>
+      <div class="sb-combo-opt" data-value="Toàn thời gian" data-label="Toàn thời gian">Toàn thời gian</div>
       <div class="sb-combo-opt" data-value="Thực tập" data-label="Thực tập">Thực tập</div>
       <div class="sb-combo-opt" data-value="Remote" data-label="Remote">Remote</div>
       <div class="sb-combo-opt" data-value="Hybrid" data-label="Hybrid">Hybrid</div>
-      <div class="sb-combo-opt" data-value="Freelance" data-label="Freelance">Freelance</div>
+      <div class="sb-combo-opt" data-value="Part-time" data-label="Part-time">Part-time</div>
     </div>
   </div>
 
@@ -59,12 +58,13 @@
     </div>
   </div>
 
-  <%-- Mức lương: gõ số tự nhảy tới khoảng tương ứng hoặc gõ chữ lọc khoảng --%>
+  <%-- Mức lương: gõ số tự nhảy tới khoảng tương ứng hoặc gõ chữ lọc khoảng / thỏa thuận --%>
   <div class="field sb-combo" data-combo="salary">
     <svg class="ic"><use href="#i-dollar"/></svg>
     <input type="hidden" name="salary" value="<c:out value='${salary}'/>">
     <c:set var="salaryLabel" value=""/>
     <c:choose>
+      <c:when test="${salary == 'negotiable'}"><c:set var="salaryLabel" value="Thỏa thuận"/></c:when>
       <c:when test="${salary == '0-5'}"><c:set var="salaryLabel" value="Dưới 5 triệu"/></c:when>
       <c:when test="${salary == '5-10'}"><c:set var="salaryLabel" value="5 - 10 triệu"/></c:when>
       <c:when test="${salary == '10-15'}"><c:set var="salaryLabel" value="10 - 15 triệu"/></c:when>
@@ -77,6 +77,7 @@
       <svg class="ic xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
     </span>
     <div class="sb-combo-menu">
+      <div class="sb-combo-opt ${salary == 'negotiable' ? 'active' : ''}" data-value="negotiable" data-label="Thỏa thuận">Thỏa thuận</div>
       <div class="sb-combo-opt ${salary == '0-5' ? 'active' : ''}" data-value="0-5" data-label="Dưới 5 triệu">Dưới 5 triệu</div>
       <div class="sb-combo-opt ${salary == '5-10' ? 'active' : ''}" data-value="5-10" data-label="5 - 10 triệu">5 - 10 triệu</div>
       <div class="sb-combo-opt ${salary == '10-15' ? 'active' : ''}" data-value="10-15" data-label="10 - 15 triệu">10 - 15 triệu</div>
@@ -95,6 +96,9 @@
 (function () {
   var form = document.getElementById('search');
   if (!form) return;
+
+  var STORAGE_KEY = 'skillbridge_search_criteria_v1';
+  var SCROLL_FLAG_KEY = 'skillbridge_scroll_to_results';
 
   function normalizeVi(str) {
     return String(str || '')
@@ -119,6 +123,8 @@
     return '30-';
   }
 
+  var comboApis = [];
+
   form.querySelectorAll('.sb-combo').forEach(function (combo) {
     var comboType = combo.dataset.combo;
     var isFreeText = comboType === 'q';
@@ -127,6 +133,7 @@
     var textInput = combo.querySelector('.sb-combo-input');
     var menu = combo.querySelector('.sb-combo-menu');
     var opts = menu ? Array.from(menu.querySelectorAll('.sb-combo-opt')) : [];
+    var justFocusedByClick = false;
 
     function selectOption(opt) {
       if (!opt) return;
@@ -139,10 +146,43 @@
       combo.classList.remove('open');
     }
 
-    function filterOptions() {
-      var rawKw = textInput.value.trim();
+    function resolveTypedValue() {
+      if (isFreeText || !hiddenInput) return;
+      if (hiddenInput.value) return;
+
+      var raw = textInput.value.trim();
+      if (!raw) return;
+
+      if (isSalary) {
+        var salVal = resolveSalaryByNumber(raw);
+        if (salVal) {
+          var salOpt = opts.find(function (o) { return (o.dataset.value || '') === salVal; });
+          if (salOpt) {
+            selectOption(salOpt);
+            return;
+          }
+        }
+      }
+
+      var normRaw = normalizeVi(raw);
+      var matchedOpt = opts.find(function (o) {
+        var val = o.dataset.value || '';
+        var lbl = normalizeVi(o.dataset.label || o.textContent);
+        return val !== '' && (lbl === normRaw || lbl.indexOf(normRaw) !== -1);
+      });
+
+      if (matchedOpt) {
+        selectOption(matchedOpt);
+      } else {
+        textInput.value = '';
+        hiddenInput.value = '';
+      }
+    }
+
+    function filterOptions(showAllOptions) {
+      var rawKw = showAllOptions ? '' : textInput.value.trim();
       var normKw = normalizeVi(rawKw);
-      var matchedVal = isSalary ? resolveSalaryByNumber(rawKw) : null;
+      var matchedVal = (!showAllOptions && isSalary) ? resolveSalaryByNumber(rawKw) : null;
       var visibleCount = 0;
 
       opts.forEach(function (o) { o.classList.remove('active'); });
@@ -154,6 +194,9 @@
 
         if (normKw === '') {
           match = true;
+          if (hiddenInput && hiddenInput.value && val === hiddenInput.value) {
+            opt.classList.add('active');
+          }
         } else if (matchedVal) {
           match = (val === matchedVal);
           if (match) opt.classList.add('active');
@@ -171,11 +214,11 @@
       return visibleCount;
     }
 
-    function openMenu() {
+    function openMenu(showAllOptions) {
       form.querySelectorAll('.sb-combo.open').forEach(function (other) {
         if (other !== combo) other.classList.remove('open');
       });
-      var count = filterOptions();
+      var count = filterOptions(!!showAllOptions);
       if (count > 0 || !isFreeText) {
         combo.classList.add('open');
       } else {
@@ -183,15 +226,45 @@
       }
     }
 
-    textInput.addEventListener('focus', openMenu);
-    textInput.addEventListener('click', openMenu);
+    textInput.addEventListener('mousedown', function () {
+      justFocusedByClick = true;
+    });
+
+    textInput.addEventListener('focus', function () {
+      openMenu(true);
+      if (textInput.value.trim() !== '') {
+        setTimeout(function () {
+          if (document.activeElement === textInput) {
+            textInput.select();
+          }
+        }, 0);
+      }
+    });
+
+    textInput.addEventListener('click', function () {
+      if (justFocusedByClick) {
+        justFocusedByClick = false;
+        return;
+      }
+      openMenu(true);
+    });
 
     textInput.addEventListener('input', function () {
       if (hiddenInput) hiddenInput.value = '';
-      openMenu();
+      openMenu(false);
     });
 
     textInput.addEventListener('keydown', function (e) {
+      if (
+        !e.ctrlKey && !e.metaKey && !e.altKey &&
+        e.key.length === 1 &&
+        hiddenInput && hiddenInput.value &&
+        textInput.selectionStart === 0 &&
+        textInput.selectionEnd === textInput.value.length
+      ) {
+        hiddenInput.value = '';
+      }
+
       if (e.key !== 'Enter') return;
 
       if (isSalary) {
@@ -228,12 +301,86 @@
       setTimeout(function () {
         if (!combo.contains(document.activeElement)) {
           combo.classList.remove('open');
-          if (hiddenInput && !hiddenInput.value) {
-            textInput.value = '';
-          }
+          resolveTypedValue();
         }
       }, 120);
     });
+
+    comboApis.push({
+      type: comboType,
+      isFreeText: isFreeText,
+      hiddenInput: hiddenInput,
+      textInput: textInput,
+      opts: opts,
+      selectOption: selectOption,
+      resolveTypedValue: resolveTypedValue
+    });
+  });
+
+  function collectCriteria() {
+    var qInput = form.querySelector('input[name="q"]');
+    var indHidden = form.querySelector('input[name="industry"]');
+    var locHidden = form.querySelector('input[name="location"]');
+    var salHidden = form.querySelector('input[name="salary"]');
+
+    var indApi = comboApis.find(function (a) { return a.type === 'industry'; });
+    var locApi = comboApis.find(function (a) { return a.type === 'location'; });
+    var salApi = comboApis.find(function (a) { return a.type === 'salary'; });
+
+    return {
+      q: qInput ? qInput.value.trim() : '',
+      industry: indHidden ? indHidden.value.trim() : '',
+      industryLabel: indApi && indHidden && indHidden.value ? indApi.textInput.value.trim() : '',
+      location: locHidden ? locHidden.value.trim() : '',
+      locationLabel: locApi && locHidden && locHidden.value ? locApi.textInput.value.trim() : '',
+      salary: salHidden ? salHidden.value.trim() : '',
+      salaryLabel: salApi && salHidden && salHidden.value ? salApi.textInput.value.trim() : ''
+    };
+  }
+
+  function saveCriteria() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectCriteria()));
+    } catch (e) {}
+  }
+
+  function clearSavedCriteria() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  function syncFromUrlOrClear() {
+    var params = new URLSearchParams(window.location.search);
+    var hasQueryInUrl = Array.from(params.keys()).some(function (k) { return k !== 'page'; });
+
+    if (hasQueryInUrl) {
+      saveCriteria();
+    } else {
+      clearSavedCriteria();
+    }
+  }
+
+  function maybeScrollAfterSearch() {
+    try {
+      if (sessionStorage.getItem(SCROLL_FLAG_KEY) === '1') {
+        sessionStorage.removeItem(SCROLL_FLAG_KEY);
+        var target = document.querySelector('.two-col') || document.querySelector('.sec-head');
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    } catch (e) {}
+  }
+
+  form.addEventListener('submit', function () {
+    comboApis.forEach(function (api) {
+      api.resolveTypedValue();
+    });
+    saveCriteria();
+    try {
+      sessionStorage.setItem(SCROLL_FLAG_KEY, '1');
+    } catch (e) {}
   });
 
   document.addEventListener('click', function (e) {
@@ -243,5 +390,8 @@
       });
     }
   });
+
+  syncFromUrlOrClear();
+  maybeScrollAfterSearch();
 })();
 </script>
