@@ -10,15 +10,6 @@
   <a class="${nav == 'suggest' ? 'on' : ''}" href="${ctx}/suggest">
     <svg class="ic"><use href="#i-brief"/></svg>Việc làm phù hợp
   </a>
-  <a href="${ctx}/home">
-    <svg class="ic"><use href="#i-home"/></svg>Trang chủ
-  </a>
-  <a class="dis" href="#" title="Ngoài phạm vi module hiện tại">
-    <svg class="ic"><use href="#i-file"/></svg>Đơn ứng tuyển
-  </a>
-  <a class="dis" href="#" title="Ngoài phạm vi module hiện tại">
-    <svg class="ic"><use href="#i-bell"/></svg>Thông báo
-  </a>
   <a class="dis" href="#" title="Ngoài phạm vi module hiện tại">
     <svg class="ic"><use href="#i-sliders"/></svg>Cài đặt
   </a>
