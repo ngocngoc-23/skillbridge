@@ -19,10 +19,9 @@
   <c:if test="${not empty info}"><div class="alert ok"><c:out value="${info}"/></div></c:if>
   <form method="post" action="${ctx}/login">
     <input type="hidden" name="_csrf" value="${csrf}">
-    <label class="pill-in"><svg class="ic"><use href="#i-mail"/></svg><input type="email" name="email" value="<c:out value='${email}'/>" placeholder="E-mail" required maxlength="150" autofocus></label>
-    <label class="pill-in"><svg class="ic"><use href="#i-lock"/></svg><input id="pw" type="password" name="password" placeholder="Mật khẩu" required maxlength="72">
-      <button type="button" class="eye" onclick="var p=document.getElementById('pw');p.type=p.type==='password'?'text':'password'" aria-label="Hiện/ẩn mật khẩu"><svg class="ic"><use href="#i-eye"/></svg></button></label>
-    <div class="row-between"><label class="chk"><input type="checkbox" disabled> Lưu đăng nhập</label><a href="#" class="muted">Quên mật khẩu?</a></div>
+    <label class="pill-in"><svg class="ic"><use href="#i-mail"/></svg><input type="email" name="email" value="<c:out value='${not empty email ? email : rememberEmail}'/>" placeholder="E-mail" required maxlength="150" autofocus></label>
+    <label class="pill-in"><svg class="ic"><use href="#i-lock"/></svg><input id="pw" type="password" name="password" placeholder="Mật khẩu" required maxlength="72"><button type="button" class="eye" data-toggle-password="pw" aria-label="Hiện mật khẩu"><svg class="ic"><use href="#i-eye"/></svg></button></label>
+    <div class="row-between"><label class="chk"><input type="checkbox" name="rememberMe" <c:if test="${not empty rememberEmail}">checked</c:if>> Ghi nhớ email</label><a href="${ctx}/forgot-password" class="muted">Quên mật khẩu?</a></div>
     <button class="btn btn-navy pill-btn" type="submit">Đăng nhập</button>
   </form>
   <p class="alt">Bạn chưa có tài khoản? <a href="${ctx}/register">Đăng ký ngay</a></p>

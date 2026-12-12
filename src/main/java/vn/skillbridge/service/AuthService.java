@@ -58,6 +58,37 @@ public class AuthService {
         dao.markTokenUsed(tokenId);
         dao.setStatus(a.getId(), "ACTIVE");
     }
+
+    /** Gửi OTP đặt lại mật khẩu. Không tiết lộ email có tồn tại hay không. */
+    public void requestPasswordReset(String email) throws Exception {
+        email = ValidationUtil.trim(email).toLowerCase();
+        if (!ValidationUtil.isEmail(email)) throw new AuthException("Email không hợp lệ.");
+        Account a = dao.findByEmail(email);
+        if (a == null || !"ACTIVE".equals(a.getStatus())) return;
+        sendNewOtp(a.getId(), email);
+    }
+
+    /** Kiểm tra OTP và cập nhật mật khẩu mới bằng BCrypt. */
+    public void resetPassword(String email, String code, String newPassword, String confirm) throws Exception {
+        email = ValidationUtil.trim(email).toLowerCase();
+        if (!ValidationUtil.isStrongPassword(newPassword)) throw new AuthException("Mật khẩu tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và số.");
+        if (!newPassword.equals(confirm)) throw new AuthException("Mật khẩu xác nhận không khớp.");
+        Account a = dao.findByEmail(email);
+        if (a == null || !"ACTIVE".equals(a.getStatus())) throw new AuthException("Yêu cầu đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
+        Object[] t = dao.findActiveToken(a.getId());
+        if (t == null) throw new AuthException("Mã xác thực không tồn tại hoặc đã được sử dụng. Hãy yêu cầu mã mới.");
+        int tokenId = (Integer)t[0], attempts = (Integer)t[2];
+        boolean expired = (Integer)t[3] == 1;
+        if (expired) throw new AuthException("Mã xác thực đã hết hạn. Hãy yêu cầu mã mới.");
+        if (attempts >= MailUtil.otpMaxAttempts()) throw new AuthException("Bạn đã nhập sai quá số lần cho phép. Hãy yêu cầu mã mới.");
+        if (!PasswordUtil.check(ValidationUtil.trim(code), (String)t[1])) {
+            dao.addAttempt(tokenId);
+            throw new AuthException("Mã xác thực không đúng.");
+        }
+        dao.setPasswordHash(a.getId(), PasswordUtil.hash(newPassword));
+        dao.markTokenUsed(tokenId);
+    }
+
     /** Dang nhap. Thong bao loi chung chung de khong lo email nao ton tai. */
     public Account login(String email, String pw) throws Exception {
         email = ValidationUtil.trim(email).toLowerCase();

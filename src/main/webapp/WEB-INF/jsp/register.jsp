@@ -22,8 +22,8 @@
       <input type="hidden" name="_csrf" value="${csrf}">
       <input class="box-in" type="text" name="fullName" value="<c:out value='${fullName}'/>" placeholder="Họ và tên" required maxlength="100">
       <input class="box-in" type="email" name="email" value="<c:out value='${email}'/>" placeholder="E-mail" required maxlength="150">
-      <input class="box-in" type="password" name="password" placeholder="Mật khẩu" required minlength="8" maxlength="72">
-      <input class="box-in" type="password" name="confirm" placeholder="Xác nhận mật khẩu" required maxlength="72">
+      <div class="password-field"><input class="box-in" id="registerPw" type="password" name="password" placeholder="Mật khẩu" required minlength="8" maxlength="72"><button type="button" class="eye" data-toggle-password="registerPw" aria-label="Hiện mật khẩu"><svg class="ic"><use href="#i-eye"/></svg></button></div>
+      <div class="password-field"><input class="box-in" id="registerConfirm" type="password" name="confirm" placeholder="Xác nhận mật khẩu" required maxlength="72"><button type="button" class="eye" data-toggle-password="registerConfirm" aria-label="Hiện mật khẩu"><svg class="ic"><use href="#i-eye"/></svg></button></div>
       <label class="chk small"><input type="checkbox" name="terms" required> Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của SkillBridge</label>
       <button class="btn btn-navy pill-btn" type="submit">Đăng ký</button>
     </form>
