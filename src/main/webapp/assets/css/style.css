@@ -1430,3 +1430,4 @@ button.major-combo-opt:hover {
 .skill-custom-del:hover {
   background: #fecaca;
 }
+.is-hidden { display: none !important; }
