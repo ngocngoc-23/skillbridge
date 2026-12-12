@@ -73,3 +73,18 @@
     </div>
   </div>
 </header>
+
+<script>
+(() => {
+  const userDetails = document.querySelector('header.topbar details.user');
+  if (!userDetails) return;
+
+  const closeUserMenuOnScroll = () => {
+    if (userDetails.open) {
+      userDetails.open = false;
+    }
+  };
+
+  document.addEventListener('scroll', closeUserMenuOnScroll, { capture: true, passive: true });
+})();
+</script>
