@@ -65,7 +65,7 @@
     <c:if test="${not empty info}"><div class="alert ok"><c:out value="${info}"/></div></c:if>
 
     <!-- TAB 1: THÔNG TIN CƠ BẢN -->
-    <div id="tabPaneBasic" style="${tab=='skills' || param.tab=='skills' || param.tab=='experience' ? 'display:none;' : ''}">
+    <div id="tabPaneBasic" class="${tab=='skills' || param.tab=='skills' || param.tab=='experience' ? 'is-hidden' : ''}">
       <section class="panel" id="personalInfoPanel">
         <div class="sec-head">
           <h3>Thông tin cá nhân</h3>
@@ -168,7 +168,7 @@
     </div>
 
     <!-- TAB 2: KINH NGHIỆM & FILE DỰ ÁN -->
-    <div id="tabPaneExperience" style="${param.tab=='experience' ? '' : 'display:none;'}">
+    <div id="tabPaneExperience" class="${param.tab=='experience' ? '' : 'is-hidden'}">
       <section class="panel" id="experiencePanel">
         <div class="sec-head">
           <h3>Kinh nghiệm &amp; Dự án đã làm</h3>
@@ -224,7 +224,7 @@
     </div>
 
     <!-- TAB 3: KỸ NĂNG -->
-    <div id="tabPaneSkills" style="${tab=='skills' || param.tab=='skills' ? '' : 'display:none;'}">
+    <div id="tabPaneSkills" class="${tab=='skills' || param.tab=='skills' ? '' : 'is-hidden'}">
       <form class="panel" id="skillsForm" method="post" action="${ctx}/profile?tab=skills">
         <input type="hidden" name="_csrf" value="${csrf}">
         <input type="hidden" name="major" id="selectedMajorHidden" value="">
@@ -335,9 +335,18 @@
     mainTabLinks.forEach(function (a) {
       a.classList.toggle('on', a.getAttribute('data-profile-tab') === targetTab);
     });
-    if (paneBasic) paneBasic.style.display = targetTab === 'basic' ? 'block' : 'none';
-    if (paneExp) paneExp.style.display = targetTab === 'experience' ? 'block' : 'none';
-    if (paneSkills) paneSkills.style.display = targetTab === 'skills' ? 'block' : 'none';
+    if (paneBasic) {
+      paneBasic.classList.toggle('is-hidden', targetTab !== 'basic');
+      paneBasic.style.display = targetTab === 'basic' ? 'block' : 'none';
+    }
+    if (paneExp) {
+      paneExp.classList.toggle('is-hidden', targetTab !== 'experience');
+      paneExp.style.display = targetTab === 'experience' ? 'block' : 'none';
+    }
+    if (paneSkills) {
+      paneSkills.classList.toggle('is-hidden', targetTab !== 'skills');
+      paneSkills.style.display = targetTab === 'skills' ? 'block' : 'none';
+    }
 
     if (updateUrl && window.history && window.history.replaceState) {
       var nextUrl = ctxPath + '/profile?tab=' + targetTab;
