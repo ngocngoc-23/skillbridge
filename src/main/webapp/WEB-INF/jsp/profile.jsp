@@ -1315,6 +1315,11 @@
       var card = document.createElement('label');
       card.className = 'skill-edit skill-rec-card';
 
+      var hiddenName = document.createElement('input');
+      hiddenName.type = 'hidden';
+      hiddenName.name = 'req_skill_name_' + idx;
+      hiddenName.value = skName;
+
       var nameSpan = document.createElement('span');
       nameSpan.className = 'skill-rec-name';
       nameSpan.textContent = skName;
@@ -1326,6 +1331,7 @@
         saveJsonSafe(skillLevelsStorageKey, savedLevelMap);
       });
 
+      card.appendChild(hiddenName);
       card.appendChild(nameSpan);
       card.appendChild(sel);
       recGrid.appendChild(card);
@@ -1489,10 +1495,10 @@
 
   if (skillsForm) {
     skillsForm.addEventListener('submit', function (ev) {
-      ev.preventDefault();
       syncCustomSkillsHidden();
 
       if (!hasAnyRatedSkill()) {
+        ev.preventDefault();
         hideSuitableJobsLink();
         if (skillsSavedNotice) skillsSavedNotice.style.display = 'none';
         if (skillsWarningNotice) {
@@ -1510,11 +1516,6 @@
           localStorage.setItem(majorStorageKey, majorInput.value.trim());
         } catch (e) {}
       }
-      if (skillsSavedNotice && skillsSavedNoticeText) {
-        skillsSavedNoticeText.textContent = 'Đã lưu kỹ năng và ngành học!';
-        skillsSavedNotice.style.display = 'flex';
-      }
-      showSuitableJobsLink();
     });
   }
 

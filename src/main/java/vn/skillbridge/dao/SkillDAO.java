@@ -22,6 +22,7 @@ public class SkillDAO {
         }
         return out;
     }
+
     /** levels: skillId -> muc (0..5); muc null = xoa khai bao (tro ve "chua co du lieu"). */
     public void saveLevels(int candidateId, Map<Integer, Integer> levels) throws SQLException {
         try (Connection c = DBUtil.getConnection()) {
@@ -38,6 +39,53 @@ public class SkillDAO {
             } catch (SQLException e) { c.rollback(); throw e; }
         }
     }
+
+    /** Luu muc ky nang theo ten ky nang (tu tao trong bang SKILL neu chua ton tai). */
+    public void saveLevelsByNames(int candidateId, Map<String, Integer> nameLevels) throws SQLException {
+        if (nameLevels == null || nameLevels.isEmpty()) return;
+        try (Connection c = DBUtil.getConnection()) {
+            c.setAutoCommit(false);
+            try (PreparedStatement mrg = c.prepareStatement(
+                    "MERGE CAND_SKILL AS t USING (SELECT ? AS cid, ? AS sid) AS s ON t.candidate_id=s.cid AND t.skill_id=s.sid " +
+                    "WHEN MATCHED THEN UPDATE SET skill_level=? WHEN NOT MATCHED THEN INSERT(candidate_id,skill_id,skill_level) VALUES(s.cid,s.sid,?);")) {
+                for (Map.Entry<String, Integer> e : nameLevels.entrySet()) {
+                    String skillName = e.getKey() == null ? "" : e.getKey().trim();
+                    Integer lv = e.getValue();
+                    if (skillName.isEmpty() || lv == null) continue;
+
+                    int skillId = findOrCreateSkillId(c, skillName);
+                    mrg.setInt(1, candidateId);
+                    mrg.setInt(2, skillId);
+                    mrg.setInt(3, lv);
+                    mrg.setInt(4, lv);
+                    mrg.executeUpdate();
+                }
+                c.commit();
+            } catch (SQLException ex) {
+                c.rollback();
+                throw ex;
+            }
+        }
+    }
+
+    private int findOrCreateSkillId(Connection c, String name) throws SQLException {
+        String findSql = "SELECT TOP 1 skill_id FROM SKILL WHERE LOWER(LTRIM(RTRIM(name))) = LOWER(LTRIM(RTRIM(?)))";
+        try (PreparedStatement ps = c.prepareStatement(findSql)) {
+            ps.setString(1, name);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt("skill_id");
+            }
+        }
+        String insSql = "INSERT INTO SKILL(name) OUTPUT INSERTED.skill_id VALUES (?)";
+        try (PreparedStatement ps = c.prepareStatement(insSql)) {
+            ps.setString(1, name);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        }
+        throw new SQLException("Không thể tạo kỹ năng: " + name);
+    }
+
     /** skillId -> level cua ung vien (chi cac ky nang da khai bao). */
     public Map<Integer, Integer> levelMap(int candidateId) throws SQLException {
         Map<Integer, Integer> m = new HashMap<>();
