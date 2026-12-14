@@ -13,5 +13,5 @@ public class MatchResult {
     public boolean isComputed() { return computed; } public void setComputed(boolean v) { computed = v; }
     public String getMessage() { return message; } public void setMessage(String v) { message = v; }
     public List<CriterionScore> getDetails() { return details; } public void setDetails(List<CriterionScore> v) { details = v; }
-    public int getPercent() { return (int) Math.round(total); }
+    public int getPercent() { return Math.max(0, Math.min(100, (int) Math.round(total))); }
 }

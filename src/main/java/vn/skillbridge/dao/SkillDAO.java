@@ -45,20 +45,41 @@ public class SkillDAO {
         if (nameLevels == null || nameLevels.isEmpty()) return;
         try (Connection c = DBUtil.getConnection()) {
             c.setAutoCommit(false);
-            try (PreparedStatement mrg = c.prepareStatement(
-                    "MERGE CAND_SKILL AS t USING (SELECT ? AS cid, ? AS sid) AS s ON t.candidate_id=s.cid AND t.skill_id=s.sid " +
-                    "WHEN MATCHED THEN UPDATE SET skill_level=? WHEN NOT MATCHED THEN INSERT(candidate_id,skill_id,skill_level) VALUES(s.cid,s.sid,?);")) {
-                for (Map.Entry<String, Integer> e : nameLevels.entrySet()) {
-                    String skillName = e.getKey() == null ? "" : e.getKey().trim();
-                    Integer lv = e.getValue();
-                    if (skillName.isEmpty() || lv == null) continue;
+            try {
+                upsertNamedLevels(c, candidateId, nameLevels);
+                c.commit();
+            } catch (SQLException ex) {
+                c.rollback();
+                throw ex;
+            }
+        }
+    }
 
-                    int skillId = findOrCreateSkillId(c, skillName);
-                    mrg.setInt(1, candidateId);
-                    mrg.setInt(2, skillId);
-                    mrg.setInt(3, lv);
-                    mrg.setInt(4, lv);
-                    mrg.executeUpdate();
+    /** Dong bo toan bo ky nang cua ung vien theo danh sach gui len (them/cap nhat va xoa ky nang da bo). */
+    public void replaceLevelsByNames(int candidateId, Map<String, Integer> nameLevels) throws SQLException {
+        try (Connection c = DBUtil.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                List<Integer> keptSkillIds = upsertNamedLevels(c, candidateId, nameLevels);
+                if (keptSkillIds.isEmpty()) {
+                    try (PreparedStatement delAll = c.prepareStatement("DELETE FROM CAND_SKILL WHERE candidate_id = ?")) {
+                        delAll.setInt(1, candidateId);
+                        delAll.executeUpdate();
+                    }
+                } else {
+                    StringBuilder placeholders = new StringBuilder();
+                    for (int i = 0; i < keptSkillIds.size(); i++) {
+                        if (i > 0) placeholders.append(',');
+                        placeholders.append('?');
+                    }
+                    String delSql = "DELETE FROM CAND_SKILL WHERE candidate_id = ? AND skill_id NOT IN (" + placeholders + ")";
+                    try (PreparedStatement del = c.prepareStatement(delSql)) {
+                        del.setInt(1, candidateId);
+                        for (int i = 0; i < keptSkillIds.size(); i++) {
+                            del.setInt(i + 2, keptSkillIds.get(i));
+                        }
+                        del.executeUpdate();
+                    }
                 }
                 c.commit();
             } catch (SQLException ex) {
@@ -66,6 +87,29 @@ public class SkillDAO {
                 throw ex;
             }
         }
+    }
+
+    private List<Integer> upsertNamedLevels(Connection c, int candidateId, Map<String, Integer> nameLevels) throws SQLException {
+        List<Integer> keptSkillIds = new ArrayList<>();
+        if (nameLevels == null || nameLevels.isEmpty()) return keptSkillIds;
+        try (PreparedStatement mrg = c.prepareStatement(
+                "MERGE CAND_SKILL AS t USING (SELECT ? AS cid, ? AS sid) AS s ON t.candidate_id=s.cid AND t.skill_id=s.sid " +
+                "WHEN MATCHED THEN UPDATE SET skill_level=? WHEN NOT MATCHED THEN INSERT(candidate_id,skill_id,skill_level) VALUES(s.cid,s.sid,?);")) {
+            for (Map.Entry<String, Integer> e : nameLevels.entrySet()) {
+                String skillName = e.getKey() == null ? "" : e.getKey().trim();
+                Integer lv = e.getValue();
+                if (skillName.isEmpty() || lv == null) continue;
+
+                int skillId = findOrCreateSkillId(c, skillName);
+                keptSkillIds.add(skillId);
+                mrg.setInt(1, candidateId);
+                mrg.setInt(2, skillId);
+                mrg.setInt(3, lv);
+                mrg.setInt(4, lv);
+                mrg.executeUpdate();
+            }
+        }
+        return keptSkillIds;
     }
 
     private int findOrCreateSkillId(Connection c, String name) throws SQLException {
@@ -94,5 +138,22 @@ public class SkillDAO {
             try (ResultSet rs = ps.executeQuery()) { while (rs.next()) m.put(rs.getInt(1), rs.getInt(2)); }
         }
         return m;
+    }
+
+    /** Danh sach ky nang da khai bao cua ung vien (kem ten ky nang va muc danh gia). */
+    public List<Skill> listCandidateSkills(int candidateId) throws SQLException {
+        List<Skill> out = new ArrayList<>();
+        String sql = "SELECT s.skill_id, s.name, cs.skill_level " +
+                     "FROM CAND_SKILL cs JOIN SKILL s ON s.skill_id = cs.skill_id " +
+                     "WHERE cs.candidate_id = ? ORDER BY s.name";
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, candidateId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new Skill(rs.getInt(1), rs.getString(2), rs.getInt(3)));
+                }
+            }
+        }
+        return out;
     }
 }
