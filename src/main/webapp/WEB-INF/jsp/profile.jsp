@@ -226,7 +226,7 @@
               </div>
             </c:forEach>
           </div>
-          <p class="empty" id="emptyJobTabMsg" style="${empty savedJobs ? '' : 'display:none;'}">Bạn chưa lưu tin tuyển dụng nào.</p>
+          <p class="empty ${empty savedJobs ? '' : 'is-hidden'}" id="emptyJobTabMsg">Bạn chưa lưu tin tuyển dụng nào.</p>
         </div>
       </section>
     </div>

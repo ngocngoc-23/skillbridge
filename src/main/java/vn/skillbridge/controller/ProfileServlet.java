@@ -28,7 +28,6 @@ import vn.skillbridge.dao.JobDAO;
 import vn.skillbridge.dao.MatchResultDAO;
 import vn.skillbridge.dao.SkillDAO;
 import vn.skillbridge.model.Candidate;
-import vn.skillbridge.model.Job;
 import vn.skillbridge.model.Skill;
 
 /** M02 - Ho so: luu nganh + danh gia ky nang (thang 0-5) va tra ve link chuyen sang trang goi y. */
