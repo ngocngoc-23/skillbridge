@@ -153,7 +153,7 @@ public class MatchResultDAO {
             while (rs.next()) {
                 int jobId = rs.getInt("job_id");
                 int version = rs.getInt("criteria_version");
-                JobCriteriaSpec spec = map.computeIfAbsent(jobId, id -> new JobCriteriaSpec(id, version));
+                JobCriteriaSpec spec = map.computeIfAbsent(jobId, id -> new JobCriteriaSpec(version));
 
                 int skillId = rs.getInt("skill_id");
                 if (!rs.wasNull()) {
@@ -171,12 +171,10 @@ public class MatchResultDAO {
     }
 
     private static final class JobCriteriaSpec {
-        final int jobId;
         final int criteriaVersion;
         final java.util.List<CriterionItem> items = new java.util.ArrayList<>();
 
-        JobCriteriaSpec(int jobId, int criteriaVersion) {
-            this.jobId = jobId;
+        JobCriteriaSpec(int criteriaVersion) {
             this.criteriaVersion = criteriaVersion;
         }
     }

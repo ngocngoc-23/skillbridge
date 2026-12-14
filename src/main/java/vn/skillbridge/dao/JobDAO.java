@@ -16,6 +16,7 @@ public class JobDAO {
     private Job map(ResultSet rs) throws SQLException {
         Job j = new Job();
         j.setId(rs.getInt("job_id")); j.setCriteriaVersion(rs.getInt("criteria_version"));
+        j.setIndustryId(rs.getInt("industry_id"));
         j.setTitle(rs.getString("title")); j.setDescription(rs.getString("description"));
         j.setRequirements(rs.getString("requirements")); j.setBenefits(rs.getString("benefits"));
         j.setWorkAddress(rs.getString("work_address")); j.setWorkType(rs.getString("work_type"));
@@ -95,6 +96,47 @@ public class JobDAO {
     public Job findOpenById(int jobId) throws SQLException {
         List<Job> l = query(BASE + "WHERE " + OPEN_COND + "AND j.job_id=?", Arrays.<Object>asList(jobId));
         return l.isEmpty() ? null : l.get(0);
+    }
+
+    /** Danh sach viec lam ma ung vien da luu (ca con han va da het han). */
+    public List<Job> listSavedByCandidate(int candidateId) throws SQLException {
+        String sql = BASE +
+                "JOIN SAVED_JOB sj ON sj.job_id = j.job_id " +
+                "WHERE sj.candidate_id = ? " +
+                "ORDER BY sj.saved_at DESC";
+        return query(sql, Arrays.<Object>asList(candidateId));
+    }
+
+    public boolean isJobSaved(int candidateId, int jobId) throws SQLException {
+        String sql = "SELECT 1 FROM SAVED_JOB WHERE candidate_id = ? AND job_id = ?";
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, candidateId);
+            ps.setInt(2, jobId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public void saveJob(int candidateId, int jobId) throws SQLException {
+        String sql = "IF NOT EXISTS (SELECT 1 FROM SAVED_JOB WHERE candidate_id = ? AND job_id = ?) " +
+                     "INSERT INTO SAVED_JOB (candidate_id, job_id, saved_at) VALUES (?, ?, SYSDATETIME())";
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, candidateId);
+            ps.setInt(2, jobId);
+            ps.setInt(3, candidateId);
+            ps.setInt(4, jobId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void unsaveJob(int candidateId, int jobId) throws SQLException {
+        String sql = "DELETE FROM SAVED_JOB WHERE candidate_id = ? AND job_id = ?";
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, candidateId);
+            ps.setInt(2, jobId);
+            ps.executeUpdate();
+        }
     }
 
     private List<Job> query(String sql, List<Object> args) throws SQLException {

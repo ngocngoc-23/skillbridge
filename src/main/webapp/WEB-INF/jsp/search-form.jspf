@@ -3,7 +3,7 @@
   <%-- Tìm kiếm nhanh: gõ từ khóa/loại hình hiện lọc ngay + chọn nhanh gợi ý --%>
   <div class="field sb-combo" data-combo="q">
     <svg class="ic"><use href="#i-search"/></svg>
-    <input type="text" name="q" class="sb-combo-input" value="<c:out value='${q}'/>" placeholder="Tìm công việc, vị trí, công ty" maxlength="100" autocomplete="off">
+    <input type="text" name="q" class="sb-combo-input" value="<c:out value='${q}'/>" placeholder="Tìm vị trí" maxlength="100" autocomplete="off">
     <span class="sb-combo-arrow" aria-hidden="true">
       <svg class="ic xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
     </span>
@@ -168,7 +168,7 @@
       var matchedOpt = opts.find(function (o) {
         var val = o.dataset.value || '';
         var lbl = normalizeVi(o.dataset.label || o.textContent);
-        return val !== '' && (lbl === normRaw || lbl.indexOf(normRaw) !== -1);
+        return val !== '' && (lbl === normRaw || lbl.startsWith(normRaw));
       });
 
       if (matchedOpt) {
@@ -201,10 +201,10 @@
           match = (val === matchedVal);
           if (match) opt.classList.add('active');
         } else if (isFreeText) {
-          match = (normTxt.indexOf(normKw) !== -1);
+          match = normTxt.startsWith(normKw);
           if (match) opt.classList.add('active');
         } else {
-          match = (val !== '') && (normTxt.indexOf(normKw) !== -1);
+          match = (val !== '') && normTxt.startsWith(normKw);
         }
 
         opt.style.display = match ? '' : 'none';

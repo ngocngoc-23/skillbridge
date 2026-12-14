@@ -10,7 +10,7 @@
   <a class="${nav == 'suggest' ? 'on' : ''}" href="${ctx}/suggest">
     <svg class="ic"><use href="#i-brief"/></svg>Việc làm phù hợp
   </a>
-  <a class="dis" href="#" title="Ngoài phạm vi module hiện tại">
+  <a class="${nav == 'settings' ? 'on' : ''}" href="#" title="Cài đặt tài khoản">
     <svg class="ic"><use href="#i-sliders"/></svg>Cài đặt
   </a>
 </aside>

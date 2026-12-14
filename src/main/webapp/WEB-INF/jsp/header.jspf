@@ -57,6 +57,10 @@
           </div>
           <a href="${ctx}/profile">Hồ sơ của tôi</a>
           <a href="${ctx}/profile?tab=skills">Năng lực &amp; Kỹ năng</a>
+          <button type="button" class="menu-theme-row" id="headerThemeToggle" role="switch" aria-checked="false">
+            <span>Chế độ sáng &amp; tối</span>
+            <span class="toggle toggle-sm" aria-hidden="true"><i></i></span>
+          </button>
           <form method="post" action="${ctx}/logout">
             <input type="hidden" name="_csrf" value="${csrf}">
             <button type="submit">Đăng xuất</button>
@@ -68,8 +72,6 @@
         <span class="employer-label">Nhà tuyển dụng</span>
         <span class="employer-action">Đăng tuyển ngay &raquo;</span>
       </a>
-
-      <span class="toggle theme-toggle" title="Chế độ sáng/tối (đang phát triển)"><i></i></span>
     </div>
   </div>
 </header>
@@ -77,14 +79,23 @@
 <script>
 (() => {
   const userDetails = document.querySelector('header.topbar details.user');
-  if (!userDetails) return;
+  if (userDetails) {
+    const closeUserMenuOnScroll = () => {
+      if (userDetails.open) {
+        userDetails.open = false;
+      }
+    };
+    document.addEventListener('scroll', closeUserMenuOnScroll, { capture: true, passive: true });
+  }
 
-  const closeUserMenuOnScroll = () => {
-    if (userDetails.open) {
-      userDetails.open = false;
-    }
-  };
-
-  document.addEventListener('scroll', closeUserMenuOnScroll, { capture: true, passive: true });
+  const themeToggle = document.getElementById('headerThemeToggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const isDark = themeToggle.classList.toggle('is-dark');
+      themeToggle.setAttribute('aria-checked', String(isDark));
+    });
+  }
 })();
 </script>

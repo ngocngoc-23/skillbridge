@@ -24,8 +24,40 @@ public class JobDetailServlet extends HttpServlet {
             Candidate c = (Candidate) req.getSession().getAttribute("candidate");
             job.setMatch(matching.compute(c.getId(), job));
             req.setAttribute("job", job);
+            req.setAttribute("isSaved", jobs.isJobSaved(c.getId(), job.getId()));
             req.setAttribute("nav", "home");
             req.getRequestDispatcher("/WEB-INF/jsp/job-detail.jsp").forward(req, res);
         } catch (Exception e) { throw new ServletException(e); }
+    }
+
+    @Override protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        res.setContentType("application/json;charset=UTF-8");
+        Candidate c = (Candidate) req.getSession().getAttribute("candidate");
+        if (c == null) {
+            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            res.getWriter().write("{\"ok\":false,\"error\":\"UNAUTHORIZED\"}");
+            return;
+        }
+        Integer jobId = ValidationUtil.toInt(req.getParameter("jobId"));
+        if (jobId == null) {
+            res.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            res.getWriter().write("{\"ok\":false,\"error\":\"INVALID_JOB_ID\"}");
+            return;
+        }
+        String action = req.getParameter("action");
+        try {
+            boolean saved;
+            if ("unsave".equals(action)) {
+                jobs.unsaveJob(c.getId(), jobId);
+                saved = false;
+            } else {
+                jobs.saveJob(c.getId(), jobId);
+                saved = true;
+            }
+            res.getWriter().write("{\"ok\":true,\"saved\":" + saved + "}");
+        } catch (Exception e) {
+            res.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            res.getWriter().write("{\"ok\":false,\"error\":\"SERVER_ERROR\"}");
+        }
     }
 }

@@ -5,13 +5,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Job {
-    private int id, criteriaVersion; private String title, description, requirements, benefits, workAddress, workType;
+    private int id, criteriaVersion, industryId; private String title, description, requirements, benefits, workAddress, workType;
     private String companyName, industryName, locationName;
     private Integer salaryMin, salaryMax; private boolean negotiable; private Date deadline; private long daysLeft;
     private List<String> skillNames = new ArrayList<>();
     private MatchResult match;
     public int getId() { return id; } public void setId(int v) { id = v; }
     public int getCriteriaVersion() { return criteriaVersion; } public void setCriteriaVersion(int v) { criteriaVersion = v; }
+    public int getIndustryId() { return industryId; } public void setIndustryId(int v) { industryId = v; }
     public String getTitle() { return title; } public void setTitle(String v) { title = v; }
     public String getDescription() { return description; } public void setDescription(String v) { description = v; }
     public String getRequirements() { return requirements; } public void setRequirements(String v) { requirements = v; }

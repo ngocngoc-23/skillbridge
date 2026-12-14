@@ -15,17 +15,17 @@ import javax.servlet.http.HttpServletResponse;
 import vn.skillbridge.dao.SkillDAO;
 import vn.skillbridge.model.Candidate;
 import vn.skillbridge.model.Job;
-import vn.skillbridge.model.MatchResult;
+import vn.skillbridge.model.Skill;
 import vn.skillbridge.service.JobSearchService;
-import vn.skillbridge.service.MatchingService;
 import vn.skillbridge.util.ValidationUtil;
 
-/** M04 - Goi y viec lam: chi hien cong viec thuoc nganh da chon + thanh loc va sap xep % giam dan. */
+/** M04 - Goi y viec lam: uu tien nganh cua ung vien (mo rong tat ca neu it viec), tinh % phu hop va sap xep giam dan. */
 @WebServlet("/suggest")
 public class SuggestServlet extends HttpServlet {
+    private static final int MIN_PREFERRED_INDUSTRY_JOBS = 2;
+
     private final JobSearchService svc = new JobSearchService();
     private final SkillDAO skillDAO = new SkillDAO();
-    private final MatchingService matchingService = new MatchingService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
@@ -37,104 +37,117 @@ public class SuggestServlet extends HttpServlet {
             }
 
             String industryParam = req.getParameter("industry");
-            Integer ind;
-            if (industryParam != null) {
-                ind = ValidationUtil.toInt(industryParam);
-            } else {
-                ind = (Integer) req.getSession().getAttribute("preferredIndustryId");
-            }
+            boolean explicitAllIndustries = (industryParam != null && industryParam.trim().isEmpty());
+            Integer explicitInd = (!isBlank(industryParam)) ? ValidationUtil.toInt(industryParam) : null;
 
             String selectedMajor = (String) req.getSession().getAttribute("selectedMajor");
-            if ((selectedMajor == null || selectedMajor.trim().isEmpty()) && c.getMajor() != null) {
+            if (isBlank(selectedMajor) && c.getMajor() != null) {
                 selectedMajor = c.getMajor();
+            }
+
+            Map<Integer, String> industries = svc.dao().industries();
+            Integer preferredInd = (Integer) req.getSession().getAttribute("preferredIndustryId");
+            if (preferredInd == null && !isBlank(selectedMajor)) {
+                preferredInd = resolveIndustryIdByMajor(selectedMajor, industries);
             }
 
             String q = req.getParameter("q");
             String location = req.getParameter("location");
             String workType = req.getParameter("workType");
             Integer minScore = ValidationUtil.toInt(req.getParameter("minScore"));
+            String sortParam = req.getParameter("sort");
+            boolean sortAsc = "asc".equalsIgnoreCase(sortParam);
+            boolean hasSearchFilters = !isBlank(q) || !isBlank(location) || !isBlank(workType) || minScore != null;
 
-            Map<Integer, Integer> levels = skillDAO.levelMap(c.getId());
-            boolean hasEvaluatedSkills = hasEvaluatedSkills(levels);
+            List<Skill> candidateSkills = skillDAO.listCandidateSkills(c.getId());
+            boolean hasEvaluatedSkills = hasEvaluatedSkills(candidateSkills);
 
-            List<Job> rawJobs = svc.suggest(c.getId(), ind);
-            Map<String, String> locationMap = new LinkedHashMap<>();
-            List<Job> filtered = new ArrayList<>();
-            int top = 0;
+            List<Job> allOpenJobs = svc.suggest(c.getId(), null, candidateSkills);
+            Map<Integer, String> locations = svc.dao().locations();
 
-            // Chi loc chat theo nganh khi nguoi dung khong chu dong chon "Tat ca nganh nghe" (industry="")
-            boolean enforceMajorFilter = (industryParam == null || !industryParam.isEmpty())
-                    && selectedMajor != null && !selectedMajor.trim().isEmpty();
+            Integer ind;
+            List<Job> filtered;
+            int allPositiveCount = 0;
+            boolean expandedFromIndustry = false;
 
-            for (Job j : rawJobs) {
-                if (j.getLocationName() != null && !j.getLocationName().trim().isEmpty()) {
-                    locationMap.put(j.getLocationName().trim(), j.getLocationName().trim());
-                }
+            if (!hasEvaluatedSkills) {
+                ind = (explicitInd != null) ? explicitInd : (explicitAllIndustries ? null : preferredInd);
+                filtered = new ArrayList<>();
+            } else {
+                List<Job> allPositiveMatches = filterJobs(allOpenJobs, null, q, location, workType, minScore, true);
+                allPositiveCount = allPositiveMatches.size();
 
-                if (hasEvaluatedSkills) {
-                    MatchResult mr = matchingService.compute(c.getId(), j, levels);
-                    j.setMatch(mr);
+                if (explicitInd != null) {
+                    ind = explicitInd;
+                    filtered = filterJobs(allOpenJobs, explicitInd, q, location, workType, minScore, true);
+                    if (filtered.isEmpty() && allPositiveCount == 0 && !hasSearchFilters) {
+                        filtered = filterJobs(allOpenJobs, explicitInd, null, null, null, null, false);
+                    }
+                } else if (explicitAllIndustries) {
+                    ind = null;
+                    filtered = allPositiveMatches;
+                } else if (preferredInd != null) {
+                    List<Job> preferredMatches = filterJobs(allOpenJobs, preferredInd, q, location, workType, minScore, true);
+                    if (preferredMatches.size() >= MIN_PREFERRED_INDUSTRY_JOBS) {
+                        ind = preferredInd;
+                        filtered = preferredMatches;
+                    } else if (!allPositiveMatches.isEmpty()) {
+                        ind = null;
+                        filtered = allPositiveMatches;
+                        expandedFromIndustry = true;
+                    } else if (!hasSearchFilters) {
+                        ind = preferredInd;
+                        filtered = filterJobs(allOpenJobs, preferredInd, null, null, null, null, false);
+                    } else {
+                        ind = preferredInd;
+                        filtered = preferredMatches;
+                    }
                 } else {
-                    MatchResult mr = j.getMatch() != null ? j.getMatch() : new MatchResult();
-                    mr.setComputed(false);
-                    mr.setTotal(0.0);
-                    j.setMatch(mr);
+                    ind = null;
+                    filtered = allPositiveMatches;
                 }
-
-                int pct = (j.getMatch() != null && j.getMatch().isComputed())
-                        ? Math.max(0, Math.min(100, (int) Math.round(j.getMatch().getTotal())))
-                        : 0;
-
-                // Loai bo cac cong viec khong thuoc nganh da chon (hoac 0% khong lien quan ky nang nganh)
-                if (enforceMajorFilter) {
-                    if (!matchesSelectedMajor(j, selectedMajor, pct, hasEvaluatedSkills)) {
-                        continue;
-                    }
-                }
-
-                if (q != null && !q.trim().isEmpty()) {
-                    String nq = norm(q);
-                    String hay = norm(j.getTitle() + " " + j.getCompanyName() + " " + String.join(" ", j.getSkillNames()));
-                    if (!hay.contains(nq)) {
-                        continue;
-                    }
-                }
-
-                if (location != null && !location.trim().isEmpty()) {
-                    if (j.getLocationName() == null || !j.getLocationName().trim().equalsIgnoreCase(location.trim())) {
-                        continue;
-                    }
-                }
-
-                if (workType != null && !workType.trim().isEmpty()) {
-                    if (!matchesWorkType(j.getWorkType(), workType.trim())) {
-                        continue;
-                    }
-                }
-
-                if (minScore != null && pct < minScore) {
-                    continue;
-                }
-
-                if (pct > top) {
-                    top = pct;
-                }
-                filtered.add(j);
             }
 
-            if (hasEvaluatedSkills) {
-                filtered.sort(Comparator.comparingDouble((Job j) ->
-                        (j.getMatch() != null && j.getMatch().isComputed()) ? j.getMatch().getTotal() : 0.0)
-                        .reversed());
+            final Integer tiePreferredInd = preferredInd;
+            Comparator<Job> byScore = Comparator
+                    .comparingInt((Job j) -> jobPercent(j))
+                    .thenComparingDouble((Job j) ->
+                            (j.getMatch() != null && j.getMatch().isComputed()) ? j.getMatch().getTotal() : 0.0);
+            if (!sortAsc) {
+                byScore = byScore.reversed();
+            }
+            filtered.sort(byScore
+                    .thenComparingInt((Job j) -> (tiePreferredInd != null && j.getIndustryId() == tiePreferredInd) ? 0 : 1)
+                    .thenComparingLong(Job::getDaysLeft)
+                    .thenComparingInt(Job::getId));
+
+            int top = 0;
+            int avgMatch = 0;
+            if (!filtered.isEmpty()) {
+                double sumPct = 0.0;
+                for (Job j : filtered) {
+                    int pct = jobPercent(j);
+                    if (pct > top) {
+                        top = pct;
+                    }
+                    sumPct += pct;
+                }
+                avgMatch = (int) Math.round(sumPct / filtered.size());
             }
 
             req.setAttribute("hasSkills", hasEvaluatedSkills);
             req.setAttribute("jobs", filtered);
+            req.setAttribute("matchedCount", filtered.size());
+            req.setAttribute("allPositiveCount", allPositiveCount);
+            req.setAttribute("expandedFromIndustry", expandedFromIndustry);
+            req.setAttribute("avgMatch", avgMatch);
             req.setAttribute("top", top);
             req.setAttribute("industry", ind);
+            req.setAttribute("preferredIndustry", preferredInd);
             req.setAttribute("selectedMajor", selectedMajor);
-            req.setAttribute("industries", svc.dao().industries());
-            req.setAttribute("locations", locationMap);
+            req.setAttribute("industries", industries);
+            req.setAttribute("locations", locations);
+            req.setAttribute("sort", sortAsc ? "asc" : "desc");
             req.setAttribute("nav", "suggest");
             req.getRequestDispatcher("/WEB-INF/jsp/suggest.jsp").forward(req, res);
         } catch (Exception e) {
@@ -142,52 +155,111 @@ public class SuggestServlet extends HttpServlet {
         }
     }
 
-    /** Kiem tra tin tuyen dung co thuoc chuyen nganh ung vien da chon hay khong. */
-    private boolean matchesSelectedMajor(Job j, String selectedMajor, int pct, boolean hasEvaluatedSkills) {
-        String m = norm(selectedMajor);
-        String jobText = norm(j.getTitle() + " " + j.getIndustryName() + " " + String.join(" ", j.getSkillNames()));
-
-        // Neu da danh gia ky nang ma do phu hop = 0% thi loai bo tin khong lien quan
-        if (hasEvaluatedSkills && pct <= 0) {
-            return false;
+    private List<Job> filterJobs(List<Job> jobs, Integer industryId, String q, String location,
+                                 String workType, Integer minScore, boolean requirePositiveScore) {
+        List<Job> out = new ArrayList<>();
+        String nq = isBlank(q) ? null : norm(q);
+        for (Job j : jobs) {
+            if (industryId != null && j.getIndustryId() != industryId) {
+                continue;
+            }
+            if (j.getMatch() == null || !j.getMatch().isComputed()) {
+                continue;
+            }
+            int pct = j.getMatch().getPercent();
+            if (requirePositiveScore && pct <= 0) {
+                continue;
+            }
+            if (nq != null) {
+                String hay = norm(j.getTitle() + " " + j.getCompanyName() + " "
+                        + j.getIndustryName() + " " + String.join(" ", j.getSkillNames()));
+                if (!hay.contains(nq)) {
+                    continue;
+                }
+            }
+            if (!isBlank(location)) {
+                if (j.getLocationName() == null || !j.getLocationName().trim().equalsIgnoreCase(location.trim())) {
+                    continue;
+                }
+            }
+            if (!isBlank(workType)) {
+                if (!matchesWorkType(j.getWorkType(), workType.trim())) {
+                    continue;
+                }
+            }
+            if (minScore != null && pct < minScore) {
+                continue;
+            }
+            out.add(j);
         }
-
-        if (m.contains("ui") || m.contains("ux") || m.contains("thiet ke")) {
-            return jobText.contains("ui") || jobText.contains("ux") || jobText.contains("design")
-                    || jobText.contains("thiet ke") || jobText.contains("figma");
-        }
-        if (m.contains("quan tri kinh doanh")) {
-            return jobText.contains("kinh doanh") || jobText.contains("business") || jobText.contains("van hanh")
-                    || jobText.contains("quan ly") || jobText.contains("sales");
-        }
-        if (m.contains("marketing")) {
-            return jobText.contains("marketing") || jobText.contains("seo") || jobText.contains("content")
-                    || jobText.contains("truyen thong") || jobText.contains("ads");
-        }
-        if (m.contains("du lieu") || m.contains("data")) {
-            return jobText.contains("data") || jobText.contains("du lieu") || jobText.contains("analyst")
-                    || jobText.contains("bi") || jobText.contains("sql");
-        }
-        if (m.contains("ke toan") || m.contains("kiem toan")) {
-            return jobText.contains("ke toan") || jobText.contains("kiem toan") || jobText.contains("tai chinh");
-        }
-        if (m.contains("cong nghe thong tin") || m.contains("ky thuat phan mem")) {
-            return jobText.contains("developer") || jobText.contains("lap trinh") || jobText.contains("software")
-                    || jobText.contains("backend") || jobText.contains("frontend") || jobText.contains("fullstack")
-                    || jobText.contains("tester") || jobText.contains("qa") || jobText.contains("java")
-                    || jobText.contains("it");
-        }
-
-        // Cac nganh khac: giu lai neu trung tu khoa nganh hoac co diem khop > 0%
-        return jobText.contains(m) || (hasEvaluatedSkills && pct > 0);
+        return out;
     }
 
-    private boolean hasEvaluatedSkills(Map<Integer, Integer> levels) {
-        if (levels == null || levels.isEmpty()) {
+    private static int jobPercent(Job j) {
+        return (j.getMatch() != null && j.getMatch().isComputed()) ? j.getMatch().getPercent() : 0;
+    }
+
+    private Integer resolveIndustryIdByMajor(String major, Map<Integer, String> industries) {
+        if (isBlank(major) || industries == null || industries.isEmpty()) {
+            return null;
+        }
+        String normMajor = norm(major);
+        String compactMajor = normMajor.replaceAll("\\s*([/&\\-])\\s*", "$1");
+
+        for (Map.Entry<Integer, String> entry : industries.entrySet()) {
+            String indNorm = norm(entry.getValue());
+            String indCompact = indNorm.replaceAll("\\s*([/&\\-])\\s*", "$1");
+            if (indCompact.equals(compactMajor) || indNorm.equals(normMajor)) {
+                return entry.getKey();
+            }
+        }
+        for (Map.Entry<Integer, String> entry : industries.entrySet()) {
+            String indNorm = norm(entry.getValue());
+            if (indNorm.contains(normMajor) || normMajor.contains(indNorm)) {
+                return entry.getKey();
+            }
+        }
+
+        String keyword = null;
+        if (normMajor.contains("cong nghe thong tin") || normMajor.contains("ky thuat phan mem")
+                || normMajor.contains("du lieu") || normMajor.contains("data")) {
+            keyword = "cong nghe";
+        } else if (normMajor.contains("ui") || normMajor.contains("ux")) {
+            keyword = "ui/ux";
+        } else if (normMajor.contains("ke toan") || normMajor.contains("kiem toan") || normMajor.contains("tai chinh")) {
+            keyword = "ke toan";
+        } else if (normMajor.contains("quan tri kinh doanh") || normMajor.contains("kinh te")) {
+            keyword = "kinh doanh";
+        } else if (normMajor.contains("cham soc khach hang") || normMajor.contains("ban hang")) {
+            keyword = "ban hang";
+        } else if (normMajor.contains("dieu duong") || normMajor.contains("y te") || normMajor.contains("suc khoe")) {
+            keyword = "y te";
+        } else if (normMajor.contains("xay dung") || normMajor.contains("kien truc")) {
+            keyword = "xay dung";
+        } else if (normMajor.contains("logistics") || normMajor.contains("xuat nhap khau")) {
+            keyword = "logistics";
+        }
+
+        if (keyword != null) {
+            for (Map.Entry<Integer, String> entry : industries.entrySet()) {
+                if (norm(entry.getValue()).contains(keyword)) {
+                    return entry.getKey();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
+    private boolean hasEvaluatedSkills(List<Skill> candidateSkills) {
+        if (candidateSkills == null || candidateSkills.isEmpty()) {
             return false;
         }
-        for (Integer lv : levels.values()) {
-            if (lv != null && lv > 0) {
+        for (Skill sk : candidateSkills) {
+            if (sk.getLevel() != null && sk.getLevel() > 0) {
                 return true;
             }
         }

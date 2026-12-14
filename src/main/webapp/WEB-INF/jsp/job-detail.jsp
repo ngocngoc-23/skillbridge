@@ -73,7 +73,7 @@
 
         <div class="jd-right-actions">
           <button class="btn btn-orange lg-btn jd-apply-ready" type="button" id="btnApplyJob" title="Ứng tuyển thuộc UC06 – ngoài phạm vi module">Ứng tuyển ngay</button>
-          <button class="btn btn-outline jd-save-btn" type="button" id="btnSaveJob" aria-pressed="false" title="Lưu tin tuyển dụng">♡ Lưu tin</button>
+          <button class="btn btn-outline jd-save-btn ${isSaved ? 'saved' : ''}" type="button" id="btnSaveJob" aria-pressed="${isSaved ? 'true' : 'false'}" title="Lưu tin tuyển dụng">${isSaved ? '♥ Đã lưu tin' : '♡ Lưu tin'}</button>
         </div>
       </div>
     </section>
@@ -161,9 +161,32 @@
       btnSave.addEventListener('click', function () {
         var saved = btnSave.getAttribute('aria-pressed') === 'true';
         var nextState = !saved;
-        btnSave.setAttribute('aria-pressed', String(nextState));
-        btnSave.classList.toggle('saved', nextState);
-        btnSave.textContent = nextState ? '♥ Đã lưu tin' : '♡ Lưu tin';
+        btnSave.disabled = true;
+        fetch('${ctx}/job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: 'jobId=${job.id}&action=' + (nextState ? 'save' : 'unsave') + '&_csrf=' + encodeURIComponent('${csrf}')
+        })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          if (data && data.ok) {
+            var isNowSaved = !!data.saved;
+            btnSave.setAttribute('aria-pressed', String(isNowSaved));
+            btnSave.classList.toggle('saved', isNowSaved);
+            btnSave.textContent = isNowSaved ? '♥ Đã lưu tin' : '♡ Lưu tin';
+          } else {
+            alert('Không thể lưu tin: ' + (data && data.error ? data.error : 'Lỗi không xác định'));
+          }
+        })
+        .catch(function (err) {
+          alert('Lỗi kết nối khi lưu tin: ' + err.message);
+        })
+        .finally(function () {
+          btnSave.disabled = false;
+        });
       });
     }
 

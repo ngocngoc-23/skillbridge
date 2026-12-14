@@ -48,11 +48,12 @@
         </div>
       </div>
 
-      <div class="stats">
-        <div><b>1</b><span>Đơn ứng tuyển</span></div>
-        <div><b>2</b><span>Đã phỏng vấn</span></div>
-        <div><b>3</b><span>Đánh giá</span></div>
-        <div><b>23</b><span>Chứng chỉ</span></div>
+      <div class="stats" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;">
+        <div><b>${not empty appCount ? appCount : 0}</b><span>Đơn ứng tuyển</span></div>
+        <div><b>${not empty interviewCount ? interviewCount : 0}</b><span>Đã phỏng vấn</span></div>
+        <div><b>${not empty evalCount ? evalCount : 0}</b><span>Đánh giá</span></div>
+        <div><b>${not empty expCount ? expCount : 0}</b><span>Dự án đã lưu</span></div>
+        <div><b>${not empty certCount ? certCount : 0}</b><span>Chứng chỉ</span></div>
       </div>
     </section>
 
@@ -131,6 +132,69 @@
         </form>
       </section>
 
+      <section class="panel" id="certificatesPanel">
+        <div class="sec-head">
+          <h3>Chứng chỉ &amp; Bằng cấp</h3>
+        </div>
+        <form method="post" action="${ctx}/profile" enctype="multipart/form-data" class="exp-form-box">
+          <input type="hidden" name="_csrf" value="${csrf}">
+          <input type="hidden" name="action" value="addCertificate">
+          <div class="exp-grid-2">
+            <div class="exp-field">
+              <label for="certName">Tên chứng chỉ</label>
+              <input type="text" id="certName" name="certName" class="info-input" placeholder="Ví dụ: IELTS 7.5, AWS Cloud Practitioner..." required>
+            </div>
+            <div class="exp-field">
+              <label for="certIssuer">Tổ chức cấp</label>
+              <input type="text" id="certIssuer" name="certIssuer" class="info-input" placeholder="Ví dụ: British Council, Coursera, AWS..." required>
+            </div>
+          </div>
+          <div class="exp-grid-2">
+            <div class="exp-field">
+              <label for="certIssueDate">Ngày cấp</label>
+              <input type="date" id="certIssueDate" name="certIssueDate" class="info-input">
+            </div>
+            <div class="exp-field">
+              <label for="certFile">Tải lên file / ảnh chứng chỉ (tùy chọn)</label>
+              <input type="file" id="certFile" name="certFile" class="exp-file-input" accept=".pdf,.png,.jpg,.jpeg,.webp">
+            </div>
+          </div>
+          <div class="exp-form-actions">
+            <button type="submit" class="btn btn-orange">Lưu chứng chỉ</button>
+          </div>
+        </form>
+
+        <div class="exp-timeline-list">
+          <c:forEach items="${certificates}" var="cert">
+            <div class="exp-milestone-card">
+              <div class="exp-milestone-top">
+                <c:if test="${not empty cert.issueDate}">
+                  <span class="exp-date-badge"><c:out value="${cert.issueDate}"/></span>
+                </c:if>
+                <span class="exp-duration-tag"><c:out value="${cert.issuer}"/></span>
+                <form method="post" action="${ctx}/profile" style="margin-left:auto;">
+                  <input type="hidden" name="_csrf" value="${csrf}">
+                  <input type="hidden" name="action" value="deleteCertificate">
+                  <input type="hidden" name="certId" value="${cert.certId}">
+                  <button type="submit" class="exp-del-btn">Xóa</button>
+                </form>
+              </div>
+              <h5 class="exp-milestone-title"><c:out value="${cert.name}"/></h5>
+              <c:if test="${not empty cert.fileUrl}">
+                <div class="exp-files-list">
+                  <a class="exp-file-chip" href="${ctx}${cert.fileUrl}" target="_blank" rel="noopener noreferrer">
+                    <c:out value="${not empty cert.fileName ? cert.fileName : 'Xem file chứng chỉ'}"/>
+                  </a>
+                </div>
+              </c:if>
+            </div>
+          </c:forEach>
+          <c:if test="${empty certificates}">
+            <p class="empty">Chưa có chứng chỉ nào. Hãy thêm chứng chỉ hoặc bằng cấp của bạn ở phía trên.</p>
+          </c:if>
+        </div>
+      </section>
+
       <section class="panel" id="savedJobsPanel">
         <div class="sec-head">
           <h3>Danh sách việc làm</h3>
@@ -141,7 +205,7 @@
         </div>
         <div class="job-scroll-box" id="jobScrollBox">
           <div class="list" id="savedJobList">
-            <c:forEach items="${openJobs}" var="j">
+            <c:forEach items="${savedJobs}" var="j">
               <div class="row-job soft" data-job-id="${j.id}" data-expired="${j.daysLeft <= 0 ? 'true' : 'false'}">
                 <span class="tile soft sm">${j.initials}</span>
                 <div class="rj-main">
@@ -162,7 +226,7 @@
               </div>
             </c:forEach>
           </div>
-          <p class="empty" id="emptyJobTabMsg" style="display:none;">Không có công việc nào trong mục này.</p>
+          <p class="empty ${empty savedJobs ? '' : 'is-hidden'}" id="emptyJobTabMsg">Bạn chưa lưu tin tuyển dụng nào.</p>
         </div>
       </section>
     </div>
@@ -180,33 +244,41 @@
           <button type="button" id="btnCloseExpNotice" class="info-saved-close" aria-label="Đóng thông báo">×</button>
         </div>
 
-        <form id="experienceForm" class="exp-form-box">
-          <h4 class="exp-sub-title">Thêm cột mốc kinh nghiệm theo thời gian</h4>
+        <form id="experienceForm" method="post" action="${ctx}/profile" enctype="multipart/form-data" class="exp-form-box">
+          <input type="hidden" name="_csrf" value="${csrf}">
+          <input type="hidden" name="action" value="addExperience">
+          <h4 class="exp-sub-title">Thêm cột mốc kinh nghiệm &amp; dự án đã làm</h4>
           <div class="exp-grid-2">
             <div class="exp-field">
               <label for="expMilestoneDate">Ngày / Tháng / Năm cột mốc</label>
-              <input type="date" id="expMilestoneDate" class="info-input" required>
+              <input type="date" id="expMilestoneDate" name="milestoneDate" class="info-input" required>
             </div>
             <div class="exp-field">
               <label for="expDuration">Thời gian làm việc / Giai đoạn</label>
-              <input type="text" id="expDuration" class="info-input" placeholder="Ví dụ: 06/2025 - 12/2025 (6 tháng) hoặc Năm 2025" required>
+              <input type="text" id="expDuration" name="duration" class="info-input" placeholder="Ví dụ: 06/2025 - 12/2025 (6 tháng) hoặc Năm 2025" required>
             </div>
           </div>
 
-          <div class="exp-field">
-            <label for="expRoleTitle">Vị trí / Tên cột mốc</label>
-            <input type="text" id="expRoleTitle" class="info-input exp-input-full" placeholder="Ví dụ: Thực tập sinh UI/UX - Công ty ABC">
+          <div class="exp-grid-2">
+            <div class="exp-field">
+              <label for="expRoleTitle">Vị trí / Tên dự án</label>
+              <input type="text" id="expRoleTitle" name="roleTitle" class="info-input exp-input-full" placeholder="Ví dụ: Thực tập sinh UI/UX - Dự án SkillBridge">
+            </div>
+            <div class="exp-field">
+              <label for="expProjectLink">Link dự án (GitHub / Figma / Drive)</label>
+              <input type="url" id="expProjectLink" name="projectLink" class="info-input exp-input-full" placeholder="https://github.com/... hoặc https://figma.com/...">
+            </div>
           </div>
 
           <div class="exp-field">
             <label for="expDescription">Mô tả kinh nghiệm và kết quả đạt được</label>
-            <textarea id="expDescription" class="exp-textarea" rows="4" placeholder="Mô tả chi tiết công việc đã thực hiện, công cụ sử dụng, đóng góp chính..." required></textarea>
+            <textarea id="expDescription" name="description" class="exp-textarea" rows="4" placeholder="Mô tả chi tiết công việc đã thực hiện, công cụ sử dụng, đóng góp chính..." required></textarea>
           </div>
 
           <div class="exp-field">
-            <label for="expProjectFiles">Tải lên file dự án đã làm (PDF, ZIP, hình ảnh, tài liệu...)</label>
-            <input type="file" id="expProjectFiles" class="exp-file-input" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.rar,.png,.jpg,.jpeg,.webp">
-            <small class="muted exp-hint">Có thể chọn nhiều file đính kèm cho cột mốc này.</small>
+            <label for="expProjectFiles">Tải lên file minh chứng dự án (PDF, ảnh, tài liệu...)</label>
+            <input type="file" id="expProjectFiles" name="projectFiles" class="exp-file-input" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.rar,.png,.jpg,.jpeg,.webp">
+            <small class="muted exp-hint">Có thể chọn nhiều file đính kèm cho dự án/cột mốc này.</small>
           </div>
 
           <div class="exp-form-actions">
@@ -216,19 +288,61 @@
         </form>
 
         <div class="exp-timeline-wrap">
-          <h4 class="exp-sub-title">Các cột mốc kinh nghiệm đã ghi</h4>
-          <div id="expTimelineList" class="exp-timeline-list"></div>
-          <p id="expEmptyMsg" class="empty">Chưa có cột mốc kinh nghiệm nào. Hãy nhập ngày tháng năm, thời gian làm việc và mô tả ở phía trên.</p>
+          <h4 class="exp-sub-title">Các cột mốc kinh nghiệm &amp; dự án đã lưu</h4>
+          <div class="exp-timeline-list">
+            <c:forEach items="${experiences}" var="exp">
+              <div class="exp-milestone-card">
+                <div class="exp-milestone-top">
+                  <span class="exp-date-badge"><c:out value="${exp.milestoneDate}"/></span>
+                  <span class="exp-duration-tag">Thời gian: <c:out value="${exp.duration}"/></span>
+                  <form method="post" action="${ctx}/profile" style="margin-left:auto;">
+                    <input type="hidden" name="_csrf" value="${csrf}">
+                    <input type="hidden" name="action" value="deleteExperience">
+                    <input type="hidden" name="expId" value="${exp.expId}">
+                    <button type="submit" class="exp-del-btn">Xóa</button>
+                  </form>
+                </div>
+                <c:if test="${not empty exp.roleTitle}">
+                  <h5 class="exp-milestone-title"><c:out value="${exp.roleTitle}"/></h5>
+                </c:if>
+                <p class="exp-milestone-desc"><c:out value="${exp.description}"/></p>
+                <c:if test="${not empty exp.projectLink or not empty exp.files}">
+                  <div class="exp-files-list">
+                    <c:if test="${not empty exp.projectLink}">
+                      <a class="exp-file-chip" href="<c:out value='${exp.projectLink}'/>" target="_blank" rel="noopener noreferrer">Link dự án ↗</a>
+                    </c:if>
+                    <c:forEach items="${exp.files}" var="f">
+                      <a class="exp-file-chip" href="${ctx}${f.url}" target="_blank" rel="noopener noreferrer"><c:out value="${f.name}"/></a>
+                    </c:forEach>
+                  </div>
+                </c:if>
+              </div>
+            </c:forEach>
+            <c:if test="${empty experiences}">
+              <p class="empty">Chưa có cột mốc kinh nghiệm nào. Hãy nhập thông tin và lưu ở phía trên.</p>
+            </c:if>
+          </div>
         </div>
       </section>
     </div>
 
     <!-- TAB 3: KỸ NĂNG -->
     <div id="tabPaneSkills" class="${tab=='skills' || param.tab=='skills' ? '' : 'is-hidden'}">
-      <form class="panel" id="skillsForm" method="post" action="${ctx}/profile?tab=skills">
+      <form class="panel"
+            id="skillsForm"
+            method="post"
+            action="${ctx}/profile?tab=skills"
+            data-server-major="<c:out value='${not empty sessionScope.selectedMajor ? sessionScope.selectedMajor : candidate.major}'/>">
         <input type="hidden" name="_csrf" value="${csrf}">
         <input type="hidden" name="major" id="selectedMajorHidden" value="">
         <input type="hidden" name="customSkillsJson" id="customSkillsJson" value="[]">
+        <div id="serverDbSkillsContainer" style="display:none;" aria-hidden="true">
+          <c:forEach var="sk" items="${skillList}">
+            <c:if test="${sk.level != null}">
+              <span class="js-db-skill" data-name="<c:out value='${sk.name}'/>" data-level="${sk.level}"></span>
+            </c:if>
+          </c:forEach>
+        </div>
 
         <div class="sec-head">
           <h3>Kỹ năng của bạn</h3>
@@ -274,36 +388,35 @@
 
         <div id="recommendedSkillsSection" style="display:none;">
           <div class="skill-group-head">
-            <h4>Kỹ năng tối thiểu: <span id="activeMajorHeading"></span></h4>
+            <h4>Kỹ năng của tôi<span id="activeMajorSuffix" style="display:none;">: <span id="activeMajorHeading"></span></span></h4>
           </div>
           <div class="skill-grid" id="recommendedSkillGrid"></div>
         </div>
 
-        <div id="customSkillsSection" style="display:none;">
-          <div class="skill-group-head">
-            <h4>Kỹ năng tự thêm</h4>
-          </div>
-          <div class="skill-grid" id="customSkillGrid"></div>
-        </div>
-
         <p id="noMajorPrompt" class="empty">
-          Hãy nhập hoặc chọn một ngành học ở ô phía trên để hiển thị các kỹ năng tối thiểu cần có.
+          Hãy nhập hoặc chọn một ngành học ở ô phía trên để hiển thị gợi ý kỹ năng của ngành, hoặc tự thêm kỹ năng ở ô bên trên.
         </p>
 
         <div id="skillsWarningNotice" class="alert err" style="display:none;" role="alert">
           Bạn chưa nhập hoặc chọn mức thành thạo kỹ năng nào. Vui lòng đánh giá ít nhất một kỹ năng (từ mức 0 đến mức 5) trước khi lưu.
         </div>
 
-        <div id="skillsSavedNotice" class="info-saved-banner" style="display:none;" role="status" aria-live="polite">
+        <div id="skillsSavedNotice"
+             class="info-saved-banner"
+             data-show="${showSuggestLink ? 'true' : 'false'}"
+             style="display:none;"
+             role="status"
+             aria-live="polite">
           <span class="info-saved-icon">✓</span>
-          <span id="skillsSavedNoticeText">Đã lưu kỹ năng và ngành học!</span>
+          <span id="skillsSavedNoticeText"><c:out value="${empty info ? 'Đã lưu kỹ năng và ngành học!' : info}"/></span>
         </div>
 
         <div class="skills-submit-action-bar">
           <button class="btn btn-orange" type="submit">Lưu kỹ năng</button>
           <a id="suitableJobsLink"
              class="btn-edit-info-link suitable-jobs-link"
-             href="${ctx}/suggest"
+             data-show="${showSuggestLink ? 'true' : 'false'}"
+             href="<c:out value='${empty suggestUrl ? ctx.concat("/suggest") : suggestUrl}'/>"
              style="display:none;">Việc làm phù hợp →</a>
         </div>
       </form>
@@ -323,6 +436,7 @@
   var majorStorageKey = 'skillbridge_selected_major_' + userKey;
   var customSkillsStorageKey = 'skillbridge_custom_skills_' + userKey;
   var skillLevelsStorageKey = 'skillbridge_skill_levels_' + userKey;
+  var removedMajorSkillsStorageKey = 'skillbridge_removed_major_skills_' + userKey;
 
   /* 0. Chuyển đổi tab Thông tin cơ bản / Kinh nghiệm / Kỹ năng mượt mà */
   var mainTabLinks = document.querySelectorAll('#profileMainTabs a[data-profile-tab]');
@@ -730,8 +844,7 @@
     });
   }
 
-  /* 4. Tab Kinh nghiệm: cột mốc ngày/tháng/năm, thời gian làm việc, mô tả & file dự án */
-  var expForm = document.getElementById('experienceForm');
+  /* 4. Tab Kinh nghiệm: form submit trực tiếp lên server (multipart/form-data) */
   var expDateInput = document.getElementById('expMilestoneDate');
   var expDurationInput = document.getElementById('expDuration');
   var expTitleInput = document.getElementById('expRoleTitle');
@@ -879,7 +992,7 @@
     renderExperiences();
   }
 
-  if (expForm) {
+  if (false && expForm) {
     expForm.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var dateVal = expDateInput ? expDateInput.value : '';
@@ -1063,51 +1176,51 @@
   });
   switchJobTab('saved');
 
-  /* 6. Ngành học combobox gợi ý + Kỹ năng tối thiểu + Tự thêm kỹ năng + Kiểm tra khi lưu */
+  /* 6. Ngành học combobox gợi ý + Kỹ năng của tôi + Tự thêm kỹ năng + Đồng bộ DB khi lưu */
   var MAJOR_CATALOG = [
     {
       name: 'Quản trị kinh doanh',
-      minSkills: ['Lập kế hoạch kinh doanh', 'Phân tích thị trường', 'Đàm phán & Giao tiếp', 'Quản lý vận hành', 'Tài chính cơ bản']
+      minSkills: ['Lập kế hoạch kinh doanh', 'Phân tích thị trường', 'Đàm phán & Giao tiếp']
     },
     {
       name: 'Công nghệ thông tin',
-      minSkills: ['Git / GitHub', 'SQL / Cơ sở dữ liệu', 'Lập trình hướng đối tượng (OOP)', 'Cấu trúc dữ liệu & Giải thuật', 'REST API / Web cơ bản']
+      minSkills: ['Git / GitHub', 'SQL / Cơ sở dữ liệu', 'Lập trình hướng đối tượng (OOP)']
     },
     {
       name: 'Kỹ thuật phần mềm',
-      minSkills: ['Git / GitHub', 'Kiểm thử phần mềm (Testing)', 'Thiết kế hệ thống / UML', 'SQL / Cơ sở dữ liệu', 'Quản lý dự án Agile / Scrum']
+      minSkills: ['Git / GitHub', 'Kiểm thử phần mềm (Testing)', 'SQL / Cơ sở dữ liệu']
     },
     {
       name: 'Thiết kế UI / UX',
-      minSkills: ['Figma', 'Design System', 'Wireframe & Prototype', 'Nghiên cứu người dùng (UX Research)', 'Tư duy bố cục & Typography']
+      minSkills: ['Figma', 'Wireframe & Prototype', 'Design System']
     },
     {
       name: 'Khoa học dữ liệu & Phân tích dữ liệu',
-      minSkills: ['SQL', 'Excel / Google Sheets nâng cao', 'Python / R cơ bản', 'Trực quan hóa dữ liệu (Power BI / Tableau)', 'Thống kê ứng dụng']
+      minSkills: ['SQL', 'Python / R cơ bản', 'Trực quan hóa dữ liệu (Power BI / Tableau)']
     },
     {
       name: 'Marketing & Digital Marketing',
-      minSkills: ['Content Marketing', 'SEO / SEM', 'Quảng cáo số (Facebook / Google Ads)', 'Phân tích chỉ số chiến dịch', 'Nghiên cứu thị trường']
+      minSkills: ['Content Marketing', 'SEO / SEM', 'Quảng cáo số (Facebook / Google Ads)']
     },
     {
       name: 'Kế toán - Kiểm toán',
-      minSkills: ['Báo cáo tài chính', 'Hạch toán kế toán', 'Thuế & Pháp luật kế toán', 'Excel kế toán', 'Phần mềm kế toán']
+      minSkills: ['Báo cáo tài chính', 'Hạch toán kế toán', 'Excel kế toán']
     },
     {
       name: 'Chăm sóc khách hàng & Bán hàng',
-      minSkills: ['Chăm sóc khách hàng', 'CRM', 'Bán hàng', 'Kỹ năng giải quyết khiếu nại', 'Giao tiếp & Tư vấn']
+      minSkills: ['Chăm sóc khách hàng', 'CRM', 'Giao tiếp & Tư vấn']
     },
     {
       name: 'Kỹ thuật xây dựng',
-      minSkills: ['AutoCAD', 'Bóc tách khối lượng', 'An toàn lao động', 'Đọc bản vẽ kỹ thuật', 'Lập tiến độ thi công']
+      minSkills: ['AutoCAD', 'Đọc bản vẽ kỹ thuật', 'Bóc tách khối lượng']
     },
     {
       name: 'Logistics & Xuất nhập khẩu',
-      minSkills: ['Chứng từ xuất nhập khẩu', 'Quản lý chuỗi cung ứng', 'Incoterms & Hải quan', 'Quản lý kho vận', 'Tiếng Anh thương mại']
+      minSkills: ['Chứng từ xuất nhập khẩu', 'Incoterms & Hải quan', 'Quản lý chuỗi cung ứng']
     },
     {
       name: 'Điều dưỡng & Chăm sóc sức khỏe',
-      minSkills: ['Chăm sóc bệnh nhân', 'An toàn người bệnh & Vệ sinh y tế', 'Theo dõi sinh hiệu', 'Giao tiếp y khoa', 'Sơ cứu cơ bản']
+      minSkills: ['Chăm sóc bệnh nhân', 'Theo dõi sinh hiệu', 'An toàn người bệnh & Vệ sinh y tế']
     }
   ];
 
@@ -1118,14 +1231,13 @@
   var hiddenMajorInput = document.getElementById('selectedMajorHidden');
   var recSection = document.getElementById('recommendedSkillsSection');
   var recGrid = document.getElementById('recommendedSkillGrid');
+  var activeMajorSuffix = document.getElementById('activeMajorSuffix');
   var activeMajorHeading = document.getElementById('activeMajorHeading');
   var noMajorPrompt = document.getElementById('noMajorPrompt');
 
   var newSkillNameInput = document.getElementById('newCustomSkillName');
   var newSkillLevelSelect = document.getElementById('newCustomSkillLevel');
   var btnAddCustomSkill = document.getElementById('btnAddCustomSkill');
-  var customSection = document.getElementById('customSkillsSection');
-  var customGrid = document.getElementById('customSkillGrid');
   var customSkillsJsonInput = document.getElementById('customSkillsJson');
   var skillsForm = document.getElementById('skillsForm');
   var skillsWarningNotice = document.getElementById('skillsWarningNotice');
@@ -1135,6 +1247,20 @@
 
   var customSkills = [];
   var savedLevelMap = {};
+  var removedMajorSkillsMap = {};
+  var activeSkillNorms = {};
+
+  var serverSavedMajor = skillsForm ? String(skillsForm.getAttribute('data-server-major') || '').trim() : '';
+  var serverDbSkills = [];
+  var serverDbSkillMap = {};
+  document.querySelectorAll('#serverDbSkillsContainer .js-db-skill').forEach(function (el) {
+    var nm = String(el.getAttribute('data-name') || '').trim();
+    var lv = String(el.getAttribute('data-level') || '').trim();
+    if (nm) {
+      serverDbSkills.push({ name: nm, level: lv });
+      serverDbSkillMap[normalizeText(nm)] = lv;
+    }
+  });
 
   function normalizeText(str) {
     return String(str || '')
@@ -1269,6 +1395,7 @@
       opt.appendChild(subSpan);
 
       opt.addEventListener('click', function () {
+        resetRemovedSkillsForMajor(m.name);
         selectMajor(m.name, true);
         closeMajorMenu();
       });
@@ -1288,10 +1415,36 @@
     majorCombo.classList.remove('open');
   }
 
-  function renderRecommendedSkillsForMajor(majorName) {
+  function getRecLevelKey(majorName, skillName) {
+    return 'rec_' + normalizeText(majorName) + '_' + normalizeText(skillName);
+  }
+
+  function isMajorSkillRemoved(majorName, skillName) {
+    var mKey = normalizeText(majorName);
+    var sKey = normalizeText(skillName);
+    return !!(removedMajorSkillsMap[mKey] && removedMajorSkillsMap[mKey][sKey]);
+  }
+
+  function markMajorSkillRemoved(majorName, skillName) {
+    var mKey = normalizeText(majorName);
+    var sKey = normalizeText(skillName);
+    if (!mKey || !sKey) return;
+    if (!removedMajorSkillsMap[mKey]) removedMajorSkillsMap[mKey] = {};
+    removedMajorSkillsMap[mKey][sKey] = true;
+    saveJsonSafe(removedMajorSkillsStorageKey, removedMajorSkillsMap);
+  }
+
+  function resetRemovedSkillsForMajor(majorName) {
+    var mKey = normalizeText(majorName);
+    if (!mKey) return;
+    removedMajorSkillsMap[mKey] = {};
+    saveJsonSafe(removedMajorSkillsStorageKey, removedMajorSkillsMap);
+  }
+
+  function renderMySkills() {
     if (!recSection || !recGrid) return;
-    var entry = findMajorEntry(majorName);
-    var trimmedName = String(majorName || '').trim();
+    var trimmedName = majorInput ? String(majorInput.value || '').trim() : '';
+    var entry = findMajorEntry(trimmedName);
 
     if (btnClearMajor) {
       btnClearMajor.style.display = trimmedName ? 'inline-flex' : 'none';
@@ -1300,71 +1453,88 @@
       hiddenMajorInput.value = trimmedName;
     }
 
-    if (!trimmedName || !entry) {
-      recSection.style.display = 'none';
-      recGrid.innerHTML = '';
-      if (noMajorPrompt) noMajorPrompt.style.display = 'block';
-      return;
+    if (trimmedName) {
+      if (activeMajorSuffix) activeMajorSuffix.style.display = 'inline';
+      if (activeMajorHeading) activeMajorHeading.textContent = entry ? entry.name : trimmedName;
+    } else {
+      if (activeMajorSuffix) activeMajorSuffix.style.display = 'none';
+      if (activeMajorHeading) activeMajorHeading.textContent = '';
     }
 
-    if (noMajorPrompt) noMajorPrompt.style.display = 'none';
-    if (activeMajorHeading) activeMajorHeading.textContent = entry.name;
-
+    activeSkillNorms = {};
     recGrid.innerHTML = '';
-    entry.minSkills.forEach(function (skName, idx) {
-      var card = document.createElement('label');
-      card.className = 'skill-edit skill-rec-card';
 
-      var hiddenName = document.createElement('input');
-      hiddenName.type = 'hidden';
-      hiddenName.name = 'req_skill_name_' + idx;
-      hiddenName.value = skName;
+    var recIndex = 0;
+    if (trimmedName && entry) {
+      entry.minSkills.forEach(function (skName) {
+        if (isMajorSkillRemoved(entry.name, skName)) return;
+        var normName = normalizeText(skName);
+        if (!normName || activeSkillNorms[normName]) return;
+        activeSkillNorms[normName] = true;
 
-      var nameSpan = document.createElement('span');
-      nameSpan.className = 'skill-rec-name';
-      nameSpan.textContent = skName;
+        var mapKey = getRecLevelKey(entry.name, skName);
+        var savedVal = savedLevelMap[mapKey] !== undefined ? savedLevelMap[mapKey] : '';
+        var currentRecIdx = recIndex++;
 
-      var mapKey = 'req_' + normalizeText(entry.name) + '_' + idx;
-      var savedVal = savedLevelMap[mapKey] !== undefined ? savedLevelMap[mapKey] : '';
-      var sel = buildLevelSelect('req_skill_' + idx, savedVal, function (newVal) {
-        savedLevelMap[mapKey] = newVal;
-        saveJsonSafe(skillLevelsStorageKey, savedLevelMap);
+        var card = document.createElement('div');
+        card.className = 'skill-edit skill-rec-card';
+
+        var infoWrap = document.createElement('div');
+        infoWrap.className = 'skill-custom-info';
+
+        var hiddenName = document.createElement('input');
+        hiddenName.type = 'hidden';
+        hiddenName.name = 'req_skill_name_' + currentRecIdx;
+        hiddenName.value = skName;
+
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'skill-rec-name';
+        nameSpan.textContent = skName;
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'skill-custom-del';
+        delBtn.title = 'Xóa kỹ năng này';
+        delBtn.setAttribute('aria-label', 'Xóa kỹ năng ' + skName);
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', function () {
+          hideSkillMessages();
+          hideSuitableJobsLink();
+          markMajorSkillRemoved(entry.name, skName);
+          delete savedLevelMap[mapKey];
+          saveJsonSafe(skillLevelsStorageKey, savedLevelMap);
+          renderMySkills();
+        });
+
+        infoWrap.appendChild(hiddenName);
+        infoWrap.appendChild(nameSpan);
+        infoWrap.appendChild(delBtn);
+
+        var sel = buildLevelSelect('req_skill_' + currentRecIdx, savedVal, function (newVal) {
+          savedLevelMap[mapKey] = newVal;
+          saveJsonSafe(skillLevelsStorageKey, savedLevelMap);
+        });
+
+        card.appendChild(infoWrap);
+        card.appendChild(sel);
+        recGrid.appendChild(card);
       });
-
-      card.appendChild(hiddenName);
-      card.appendChild(nameSpan);
-      card.appendChild(sel);
-      recGrid.appendChild(card);
-    });
-
-    recSection.style.display = 'block';
-  }
-
-  function selectMajor(nameVal, persist) {
-    var clean = String(nameVal || '').trim();
-    if (majorInput) majorInput.value = clean;
-    renderRecommendedSkillsForMajor(clean);
-    if (persist) {
-      try {
-        if (clean) localStorage.setItem(majorStorageKey, clean);
-        else localStorage.removeItem(majorStorageKey);
-      } catch (e) {}
     }
-  }
-
-  function renderCustomSkills() {
-    if (!customSection || !customGrid) return;
-    customGrid.innerHTML = '';
 
     customSkills.forEach(function (item, idx) {
+      if (!item || !item.name) return;
+      var normName = normalizeText(item.name);
+      if (!normName || activeSkillNorms[normName]) return;
+      activeSkillNorms[normName] = true;
+
       var card = document.createElement('div');
-      card.className = 'skill-edit skill-custom-card';
+      card.className = 'skill-edit skill-rec-card';
 
       var infoWrap = document.createElement('div');
       infoWrap.className = 'skill-custom-info';
 
       var nameSpan = document.createElement('span');
-      nameSpan.className = 'skill-custom-name';
+      nameSpan.className = 'skill-rec-name';
       nameSpan.textContent = item.name;
 
       var delBtn = document.createElement('button');
@@ -1378,7 +1548,7 @@
         hideSuitableJobsLink();
         customSkills.splice(idx, 1);
         saveJsonSafe(customSkillsStorageKey, customSkills);
-        renderCustomSkills();
+        renderMySkills();
       });
 
       infoWrap.appendChild(nameSpan);
@@ -1392,11 +1562,27 @@
 
       card.appendChild(infoWrap);
       card.appendChild(sel);
-      customGrid.appendChild(card);
+      recGrid.appendChild(card);
     });
 
-    customSection.style.display = customSkills.length > 0 ? 'block' : 'none';
+    var hasAnySkill = recGrid.children.length > 0;
+    recSection.style.display = hasAnySkill ? 'block' : 'none';
+    if (noMajorPrompt) {
+      noMajorPrompt.style.display = hasAnySkill ? 'none' : 'block';
+    }
     syncCustomSkillsHidden();
+  }
+
+  function selectMajor(nameVal, persist) {
+    var clean = String(nameVal || '').trim();
+    if (majorInput) majorInput.value = clean;
+    renderMySkills();
+    if (persist) {
+      try {
+        if (clean) localStorage.setItem(majorStorageKey, clean);
+        else localStorage.removeItem(majorStorageKey);
+      } catch (e) {}
+    }
   }
 
   function syncCustomSkillsHidden() {
@@ -1415,11 +1601,8 @@
     }
 
     var normNew = normalizeText(rawName);
-    var duplicated = customSkills.some(function (s) {
-      return normalizeText(s.name) === normNew;
-    });
-    if (duplicated) {
-      alert('Kỹ năng này đã có trong danh sách tự thêm.');
+    if (activeSkillNorms[normNew]) {
+      alert('Kỹ năng này đã có trong danh sách đánh giá.');
       newSkillNameInput.focus();
       return;
     }
@@ -1434,7 +1617,7 @@
     hideSkillMessages();
     hideSuitableJobsLink();
     saveJsonSafe(customSkillsStorageKey, customSkills);
-    renderCustomSkills();
+    renderMySkills();
 
     newSkillNameInput.value = '';
     if (newSkillLevelSelect) newSkillLevelSelect.value = '';
@@ -1453,7 +1636,7 @@
         selectMajor(exact.name, true);
       } else {
         if (hiddenMajorInput) hiddenMajorInput.value = majorInput.value.trim();
-        renderRecommendedSkillsForMajor('');
+        renderMySkills();
         try {
           var v = majorInput.value.trim();
           if (v) localStorage.setItem(majorStorageKey, v);
@@ -1493,6 +1676,22 @@
     });
   }
 
+  function showSkillsSavedNotice(message, suggestUrl) {
+    if (skillsWarningNotice) skillsWarningNotice.style.display = 'none';
+    if (skillsSavedNotice) {
+      if (skillsSavedNoticeText && message) {
+        skillsSavedNoticeText.textContent = message;
+      }
+      skillsSavedNotice.style.display = 'flex';
+    }
+    if (suitableJobsLink) {
+      if (suggestUrl) {
+        suitableJobsLink.setAttribute('href', suggestUrl);
+      }
+      showSuitableJobsLink();
+    }
+  }
+
   if (skillsForm) {
     skillsForm.addEventListener('submit', function (ev) {
       syncCustomSkillsHidden();
@@ -1511,28 +1710,135 @@
       if (skillsWarningNotice) skillsWarningNotice.style.display = 'none';
       saveJsonSafe(skillLevelsStorageKey, savedLevelMap);
       saveJsonSafe(customSkillsStorageKey, customSkills);
-      if (majorInput && majorInput.value.trim()) {
-        try {
+      saveJsonSafe(removedMajorSkillsStorageKey, removedMajorSkillsMap);
+      try {
+        if (majorInput && majorInput.value.trim()) {
           localStorage.setItem(majorStorageKey, majorInput.value.trim());
-        } catch (e) {}
+        } else {
+          localStorage.removeItem(majorStorageKey);
+        }
+      } catch (e) {}
+
+      if (window.fetch && window.FormData && window.URLSearchParams) {
+        ev.preventDefault();
+        var submitBtn = skillsForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        var params = new URLSearchParams(new FormData(skillsForm));
+        fetch(skillsForm.getAttribute('action') || (ctxPath + '/profile?tab=skills'), {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+          },
+          body: params.toString(),
+          credentials: 'same-origin'
+        })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            return resp.json();
+          })
+          .then(function (data) {
+            if (data && data.ok) {
+              showSkillsSavedNotice(data.message, data.suggestUrl);
+            } else {
+              throw new Error('Invalid response');
+            }
+          })
+          .catch(function () {
+            if (skillsWarningNotice) {
+              skillsWarningNotice.textContent = 'Không thể lưu kỹ năng lúc này. Vui lòng thử lại.';
+              skillsWarningNotice.style.display = 'block';
+            }
+          })
+          .finally(function () {
+            if (submitBtn) submitBtn.disabled = false;
+          });
       }
     });
   }
 
   savedLevelMap = loadJsonSafe(skillLevelsStorageKey, {});
-  customSkills = loadJsonSafe(customSkillsStorageKey, []);
-  renderCustomSkills();
+  removedMajorSkillsMap = loadJsonSafe(removedMajorSkillsStorageKey, {});
 
   var initialMajor = '';
   try {
     initialMajor = localStorage.getItem(majorStorageKey) || '';
   } catch (e) {}
+  if (!initialMajor && serverSavedMajor) {
+    initialMajor = serverSavedMajor;
+  }
+
+  var initialMajorEntry = findMajorEntry(initialMajor);
+  if (initialMajorEntry && serverDbSkills.length > 0) {
+    var mKey = normalizeText(initialMajorEntry.name);
+    var hasLocalRemovedState = Object.prototype.hasOwnProperty.call(removedMajorSkillsMap, mKey);
+    if (!hasLocalRemovedState) {
+      removedMajorSkillsMap[mKey] = {};
+      initialMajorEntry.minSkills.forEach(function (skName) {
+        if (serverDbSkillMap[normalizeText(skName)] === undefined) {
+          removedMajorSkillsMap[mKey][normalizeText(skName)] = true;
+        }
+      });
+      saveJsonSafe(removedMajorSkillsStorageKey, removedMajorSkillsMap);
+    }
+    initialMajorEntry.minSkills.forEach(function (skName) {
+      var dbLv = serverDbSkillMap[normalizeText(skName)];
+      if (dbLv !== undefined) {
+        savedLevelMap[getRecLevelKey(initialMajorEntry.name, skName)] = dbLv;
+      }
+    });
+    saveJsonSafe(skillLevelsStorageKey, savedLevelMap);
+  }
+
+  var recSkillNormSet = {};
+  if (initialMajorEntry) {
+    initialMajorEntry.minSkills.forEach(function (skName) {
+      if (!isMajorSkillRemoved(initialMajorEntry.name, skName)) {
+        recSkillNormSet[normalizeText(skName)] = true;
+      }
+    });
+  }
+
+  var hasStoredCustom = false;
+  try {
+    hasStoredCustom = localStorage.getItem(customSkillsStorageKey) !== null;
+  } catch (e) {}
+
+  if (hasStoredCustom) {
+    customSkills = loadJsonSafe(customSkillsStorageKey, []).filter(function (item) {
+      return item && item.name && !recSkillNormSet[normalizeText(item.name)];
+    });
+  } else if (serverDbSkills.length > 0) {
+    customSkills = serverDbSkills
+      .filter(function (item) {
+        return !recSkillNormSet[normalizeText(item.name)];
+      })
+      .map(function (item, i) {
+        return {
+          id: 'db_' + i + '_' + normalizeText(item.name).replace(/\s+/g, '_'),
+          name: item.name,
+          level: item.level
+        };
+      });
+  } else {
+    customSkills = [];
+  }
+
   if (initialMajor) {
     selectMajor(initialMajor, false);
   } else {
-    renderRecommendedSkillsForMajor('');
+    renderMySkills();
   }
-  hideSuitableJobsLink();
+
+  if (skillsSavedNotice && skillsSavedNotice.getAttribute('data-show') === 'true') {
+    skillsSavedNotice.style.display = 'flex';
+  }
+  if (suitableJobsLink && suitableJobsLink.getAttribute('data-show') === 'true') {
+    showSuitableJobsLink();
+  } else {
+    hideSuitableJobsLink();
+  }
 })();
 </script>
 <%@ include file="footer.jspf" %>
