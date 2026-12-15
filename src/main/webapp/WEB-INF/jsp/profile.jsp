@@ -384,6 +384,7 @@
             </select>
             <button type="button" id="btnAddCustomSkill" class="btn btn-blue add-skill-btn">+ Thêm kỹ năng</button>
           </div>
+          <div id="customSkillError" style="color: #dc2626; font-size: 13px; margin-top: 6px; display: none;"></div>
         </div>
 
         <div id="recommendedSkillsSection" style="display:none;">
@@ -1591,12 +1592,38 @@
     }
   }
 
+  var customSkillError = document.getElementById('customSkillError');
+
+  function showCustomSkillError(msg) {
+    if (customSkillError) {
+      customSkillError.textContent = msg;
+      customSkillError.style.display = 'block';
+    }
+    if (newSkillNameInput) {
+      newSkillNameInput.style.borderColor = '#dc2626';
+      newSkillNameInput.focus();
+    }
+  }
+
+  function clearCustomSkillError() {
+    if (customSkillError) {
+      customSkillError.textContent = '';
+      customSkillError.style.display = 'none';
+    }
+    if (newSkillNameInput) {
+      newSkillNameInput.style.borderColor = '';
+    }
+  }
+
+  if (newSkillNameInput) {
+    newSkillNameInput.addEventListener('input', clearCustomSkillError);
+  }
+
   function handleAddCustomSkill() {
     if (!newSkillNameInput) return;
     var rawName = newSkillNameInput.value.trim();
     if (!rawName) {
-      alert('Vui lòng nhập tên kỹ năng muốn thêm.');
-      newSkillNameInput.focus();
+      showCustomSkillError('Vui lòng nhập tên kỹ năng muốn thêm.');
       return;
     }
 
@@ -1606,6 +1633,8 @@
       newSkillNameInput.focus();
       return;
     }
+
+    clearCustomSkillError();
 
     var levelVal = newSkillLevelSelect ? newSkillLevelSelect.value : '';
     customSkills.push({
