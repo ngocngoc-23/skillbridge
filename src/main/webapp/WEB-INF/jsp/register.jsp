@@ -5,7 +5,7 @@
 <div class="split">
   <div class="split-l">
   <a class="a-logo" href="${ctx}/home" style="display: inline-flex; align-items: center; justify-content: center;">
-  <svg viewBox="0 0 650 150" style="height: 54px; width: auto; max-width: 100%; display: block;">
+  <svg viewBox="0 0 650 150" style="height: 54px; width: 234px; max-width: 100%; display: block;">
     <path d="M180 12 Q183 34 203 37 Q183 40 180 62 Q177 40 157 37 Q177 34 180 12 Z" fill="#E86A24"/>
     <path d="M22 115 C68 55, 148 42, 205 72 C152 54, 82 68, 42 115 Z" fill="#0B2545"/>
     <path d="M62 115 C100 68, 165 62, 222 86 C172 74, 118 82, 88 115 Z" fill="#1D70B8"/>
