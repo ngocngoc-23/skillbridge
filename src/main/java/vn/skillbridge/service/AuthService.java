@@ -23,9 +23,7 @@ public class AuthService {
         if (!terms) throw new AuthException("Bạn cần đồng ý với điều khoản sử dụng.");
         Account existing = dao.findByEmail(email);
         if (existing != null) {
-            if ("PENDING".equals(existing.getStatus())) {   // cho phep dang ky lai khi chua kich hoat
-                dao.deleteAccount(existing.getId());
-            } else throw new AuthException("Email này đã được đăng ký.");
+            throw new AuthException("Email này đã được đăng ký.");
         }
         int id = dao.createCandidateAccount(email, PasswordUtil.hash(pw), fullName);
         sendNewOtp(id, email);
